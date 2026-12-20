@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACR✶TA — Plan de Empresa Completo (2026–2027)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #070709;
+      --ink-2: #121218;
+      --bone: #ece8e0;
+      --bone-2: #e2ddd3;
+      --acid: #d7ff3b;
+      --crimson: #ff2e4c;
+      --cyan: #38e4ae;
+      --mute: #6b6860;
+      --disp: "Anton", Impact, sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+      --mono: "Space Mono", monospace;
+      --sans: "Manrope", system-ui, sans-serif;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: #1b1b22;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Barra flotante solo en pantalla (oculta al imprimir/PDF) */
+    .web-bar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+      padding: .7rem 1.4rem;
+      background: rgba(7, 7, 9, 0.95); color: var(--bone);
+      border-bottom: 2px solid var(--acid);
+      font-family: var(--mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .1em;
+    }
+    .web-bar__btns { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .wbtn {
+      font-family: var(--mono); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+      padding: .45rem .85rem; border: 1.5px solid var(--bone); color: var(--bone); background: #14141c;
+      text-decoration: none; cursor: pointer;
+    }
+    .wbtn--acid { background: var(--acid); color: var(--ink); border-color: var(--ink); box-shadow: 3px 3px 0 var(--crimson); }
+    .wbtn:hover { background: var(--acid); color: var(--ink); }
+
+    .pages-wrap {
+      padding: 4.5rem 1rem 3rem;
+      display: flex; flex-direction: column; align-items: center; gap: 2rem;
+    }
+
+    /* Hoja A4 exacta (210mm x 297mm) */
+    .page {
+      width: 210mm;
+      height: 297mm;
+      background: var(--bone);
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+      padding: 15mm 16mm 14mm;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+      page-break-after: always;
+      break-after: page;
+    }
+    .page--dark {
+      background: var(--ink);
+      color: var(--bone);
+    }
+
+    @media print {
+      html, body { background: none; }
+      .web-bar { display: none !important; }
+      .pages-wrap { padding: 0; gap: 0; display: block; }
+      .page { box-shadow: none; margin: 0; }
+      .page:last-child { page-break-after: auto; break-after: auto; }
+    }
+
+    /* Cabecera y pie de página interior */
+    .p-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 3.5mm; margin-bottom: 5mm;
+      border-bottom: 2px solid var(--ink);
+      font-family: var(--mono); font-size: 7.5pt; letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+    }
+    .page--dark .p-head { border-bottom-color: rgba(236, 232, 224, .25); color: var(--acid); }
+    .p-foot {
+      margin-top: auto;
+      padding-top: 3mm;
+      border-top: 1px solid rgba(7, 7, 9, .2);
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--mono); font-size: 7pt; letter-spacing: .1em; text-transform: uppercase; color: var(--mute);
+    }
+    .page--dark .p-foot { border-top-color: rgba(236, 232, 224, .2); color: #9a968c; }
+
+    /* Tipografía */
+    .kicker {
+      display: inline-block; font-family: var(--mono); font-size: 7.5pt; font-weight: 700;
+      letter-spacing: .14em; text-transform: uppercase;
+      background: var(--ink); color: var(--acid); padding: 1.5mm 3mm; margin-bottom: 3mm;
+    }
+    .page--dark .kicker { background: var(--acid); color: var(--ink); }
+    .h1 {
+      font-family: var(--disp); font-size: 30pt; line-height: .94; text-transform: uppercase;
+      letter-spacing: .01em; margin-bottom: 3mm;
+    }
+    .h1 em {
+      font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: lowercase;
+      color: var(--crimson); font-size: 1.08em;
+    }
+    .page--dark .h1 em { color: var(--acid); }
+    .lead {
+      font-size: 9.5pt; line-height: 1.48; color: #262522; margin-bottom: 4.5mm;
+    }
+    .page--dark .lead { color: #d5d0c6; }
+
+    /* Componentes */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4.5mm; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3.5mm; }
+
+    .box {
+      background: #ffffff; border: 1.8px solid var(--ink);
+      padding: 3.8mm 4.2mm;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .box--dark {
+      background: var(--ink); color: var(--bone); border: 1.8px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--crimson);
+    }
+    .box--acid {
+      background: var(--acid); color: var(--ink); border: 1.8px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--crimson);
+    }
+    .page--dark .box {
+      background: var(--ink-2); color: var(--bone); border-color: rgba(236, 232, 224, .35);
+      box-shadow: 4px 4px 0 var(--acid);
+    }
+    .box h3 {
+      font-family: var(--mono); font-size: 7.8pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--crimson); margin-bottom: 2mm;
+    }
+    .box--dark h3 { color: var(--acid); }
+    .box--acid h3 { color: var(--ink); }
+    .page--dark .box h3 { color: var(--acid); }
+    .box h4 {
+      font-family: var(--disp); font-size: 14pt; line-height: 1; text-transform: uppercase; margin-bottom: 1.8mm;
+    }
+    .box p, .box li { font-size: 8.2pt; line-height: 1.42; }
+    .box ul { list-style: none; display: grid; gap: 1.4mm; }
+    .box ul li::before { content: "✶ "; color: var(--crimson); font-weight: 700; }
+    .box--dark ul li::before, .page--dark .box ul li::before { color: var(--acid); }
+    .box--acid ul li::before { color: var(--ink); }
+
+    /* Tablas */
+    table {
+      width: 100%; border-collapse: collapse; margin: 2.5mm 0 4mm;
+      font-size: 7.7pt; background: #ffffff; border: 1.8px solid var(--ink);
+    }
+    th {
+      background: var(--ink); color: var(--acid);
+      font-family: var(--mono); font-size: 6.8pt; text-transform: uppercase; letter-spacing: .08em;
+      text-align: left; padding: 2.2mm 2.4mm; border-bottom: 1.5px solid var(--ink);
+    }
+    td {
+      padding: 2mm 2.4mm; border-bottom: 1px solid rgba(7, 7, 9, .14); vertical-align: top; line-height: 1.32;
+    }
+    tr:nth-child(even) td { background: #f7f5f0; }
+    tr.is-hl td { background: rgba(215, 255, 59, .35); font-weight: 700; }
+    .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+
+    /* KPIs */
+    .kpi {
+      background: var(--ink); color: var(--bone); padding: 3.5mm 4mm;
+      border: 1.8px solid var(--ink); box-shadow: 4px 4px 0 var(--acid);
+    }
+    .kpi span {
+      display: block; font-family: var(--mono); font-size: 6.5pt; letter-spacing: .1em; text-transform: uppercase; color: var(--acid);
+    }
+    .kpi strong {
+      display: block; font-family: var(--disp); font-size: 20pt; line-height: 1.05; margin: 1mm 0 .5mm;
+    }
+    .kpi small { font-size: 7.2pt; color: #cbc6bc; }
+
+    /* Portada especial */
+    .cover {
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 80% 20%, rgba(215, 255, 59, .12) 0%, transparent 45%),
+        radial-gradient(circle at 18% 85%, rgba(255, 46, 76, .14) 0%, transparent 45%),
+        var(--ink);
+    }
+    .cover__top {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(236, 232, 224, .22); padding-bottom: 4mm;
+      font-family: var(--mono); font-size: 8pt; letter-spacing: .14em; color: var(--acid);
+    }
+    .cover__logo {
+      font-family: var(--disp); font-size: 82pt; line-height: .84; color: var(--bone);
+      display: flex; align-items: center; margin: 8mm 0 4mm;
+    }
+    .cover__logo svg {
+      height: .78em; width: auto; color: var(--acid); margin: 0 .03em;
+      filter: drop-shadow(5px 5px 0 var(--crimson));
+    }
+    .cover__sub {
+      font-family: var(--serif); font-style: italic; font-size: 24pt; color: var(--acid);
+      margin-bottom: 6mm;
+    }
+    .cover__hero {
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: 6mm; align-items: stretch; margin: 4mm 0 6mm;
+    }
+    .cover__photo {
+      border: 2.5px solid var(--acid); box-shadow: 8px 8px 0 var(--crimson);
+      overflow: hidden; height: 108mm; position: relative;
+    }
+    .cover__photo img { width: 100%; height: 100%; object-fit: cover; }
+    .cover__photo span {
+      position: absolute; bottom: 3mm; left: 3mm;
+      background: var(--acid); color: var(--ink); font-family: var(--mono); font-size: 7pt; font-weight: 700;
+      padding: 1.2mm 2.5mm; border: 1.5px solid var(--ink);
+    }
+    .cover__meta {
+      background: var(--ink-2); border: 1.8px solid rgba(236, 232, 224, .3);
+      padding: 5mm; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cover__meta dl { display: grid; gap: 3mm; font-family: var(--mono); font-size: 7.5pt; }
+    .cover__meta dt { color: #8e8a80; font-size: 6.5pt; letter-spacing: .12em; text-transform: uppercase; }
+    .cover__meta dd { color: var(--bone); font-weight: 700; margin-top: .5mm; }
+    .cover__meta dd b { color: var(--acid); }
+
+    .cover__index {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm;
+      border-top: 1px solid rgba(236, 232, 224, .2); padding-top: 4mm;
+      font-family: var(--mono); font-size: 6.8pt; color: #cbc6bc;
+    }
+    .cover__index b { color: var(--acid); display: block; margin-bottom: .6mm; }
+
+    /* Swatches */
+    .swatch-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin-top: 2mm; }
+    .sw { border: 1.5px solid var(--ink); padding: 1.5mm; background: #fff; text-align: center; font-family: var(--mono); font-size: 6pt; }
+    .sw i { display: block; height: 9mm; margin-bottom: 1mm; border: 1px solid rgba(0,0,0,.15); }
+
+    .callout {
+      background: var(--ink); color: var(--bone); padding: 3.5mm 4.5mm;
+      border-left: 5px solid var(--acid); margin: 2.5mm 0 4mm;
+      font-size: 8.3pt; line-height: 1.45;
+    }
+    .callout strong { color: var(--acid); }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 2mm; margin-top: 2mm; }
+    .tag {
+      font-family: var(--mono); font-size: 6.5pt; font-weight: 700; text-transform: uppercase;
+      padding: 1mm 2.2mm; border: 1.2px solid var(--ink); background: var(--acid); color: var(--ink);
+    }
+    .tag--red { background: var(--crimson); color: var(--bone); border-color: var(--crimson); }
+  </style>
+</head>
+<body>
+
+  <!-- DEFINICIÓN SVG ESTRELLA ACR✶TA -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="glyphStarE">
+        <path d="M 44 0 L 53 37 L 76 18 L 59 46 L 88 55 L 59 64 L 76 92 L 53 73 L 44 110 L 35 73 L 12 92 L 29 64 L 0 55 L 29 46 L 12 18 L 35 37 Z" fill="currentColor"/>
+        <circle cx="44" cy="55" r="5.5" fill="#070709"/>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- BARRA SOLO PANTALLA -->
+  <div class="web-bar">
+    <span>ACR✶TA · PLAN DE EMPRESA COMPLETO (8 PÁGINAS A4)</span>
+    <div class="web-bar__btns">
+      <a href="ACRETA-Plan-de-Empresa-Completo.pdf" download="ACRETA-Plan-de-Empresa-Completo.pdf" class="wbtn wbtn--acid">📲 Descargar PDF para Móvil / WhatsApp</a>
+      <button type="button" class="wbtn" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+      <a href="../index.html" class="wbtn">← Web ACR✶TA</a>
+    </div>
+  </div>
+
+  <div class="pages-wrap">
+
+    <!-- ==================== PÁGINA 1: PORTADA ==================== -->
+    <section class="page page--dark cover">
+      <div class="cover__top">
+        <span>DOCUMENTO ESTRATÉGICO · PLAN DE EMPRESA INTEGRAL</span>
+        <span>EDICIÓN 2026–2027 · ESPAÑA</span>
+      </div>
+
+      <div>
+        <span class="kicker">第二の命 · MODA CIRCULAR &amp; UPCYCLING DE AUTOR (1 DE 1)</span>
+        <div class="cover__logo">
+          <span>ACR</span><svg viewBox="0 0 88 110"><use href="#glyphStarE"/></svg><span>TA</span>
+        </div>
+        <p class="cover__sub">«Nada se crea de cero. Las estrellas nacen de una explosión.»</p>
+      </div>
+
+      <div class="cover__hero">
+        <div class="cover__photo">
+          <img src="../assets/img/look-02.jpg" alt="Nova 001 Enana Blanca" />
+          <span>NOVA 001 · ENANA BLANCA · ~40.000 PUNTOS A MANO</span>
+        </div>
+        <div class="cover__meta">
+          <dl>
+            <div><dt>Proyecto / Marca</dt><dd><b>ACR✶TA</b> (Acreta Studio)</dd></div>
+            <div><dt>Directora Creativa</dt><dd>Heidy</dd></div>
+            <div><dt>Modelo de Negocio</dt><dd>Micro-atelier de Upcycling 1 de 1 + Encargos Custom</dd></div>
+            <div><dt>Ámbito Año 1</dt><dd>España Online (Madrid, BCN, Valencia y grandes ciudades)</dd></div>
+            <div><dt>Inversión Inicial</dt><dd><b>420 €</b> (Estructura Ultra-Lean)</dd></div>
+            <div><dt>Punto de Equilibrio</dt><dd><b>2 prendas / mes</b> (Escenario Autónoma 2026)</dd></div>
+            <div><dt>Web Oficial 24/7</dt><dd><b>corukailab.github.io/acreta</b></dd></div>
+          </dl>
+          <div class="tag-row">
+            <span class="tag">100 % RECUPERADO</span>
+            <span class="tag tag--red">SIN REPOSICIÓN</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover__index">
+        <div><b>01 · IDENTIDAD</b>Concepto, activos y packaging</div>
+        <div><b>02 · MERCADO</b>Buyer persona, competencia y DAFO</div>
+        <div><b>03 · FINANZAS</b>Escandallo, inversión y previsión</div>
+        <div><b>04 · ACCIÓN</b>Marketing 30d, operaciones y legal</div>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 2: RESUMEN EJECUTIVO E IDENTIDAD ==================== -->
+    <section class="page">
+      <div class="p-head">
+        <span>ACR✶TA · PLAN DE EMPRESA</span>
+        <span>01 · RESUMEN EJECUTIVO, IDENTIDAD Y ACTIVOS EN MANO</span>
+      </div>
+
+      <span class="kicker">01 · PROPUESTA DE VALOR</span>
+      <h1 class="h1">Sostenibilidad rebelde <em>en piezas 1 de 1</em></h1>
+      <p class="lead">
+        <strong>ACR✶TA</strong> nace del término astrofísico <em>acreción</em>: el fenómeno por el cual la materia dispersa tras la explosión de una estrella se reúne por gravedad hasta formar un astro nuevo. Aplicado a la moda, rescatamos prendas olvidadas con historia y las intervenimos artesanalmente (<strong>puntillismo a mano con ~40.000 puntos</strong> o <strong>fusión textil oriental/occidental</strong>) para crear piezas irrepetibles <strong>1 de 1</strong>.
+      </p>
+
+      <div class="grid-2" style="margin-bottom:4.5mm;">
+        <div class="box box--dark">
+          <h3>✦ El Diccionario Propio de Marca</h3>
+          <ul>
+            <li><strong>Novas (Drops 1/1):</strong> No fabricamos colecciones de temporada; detonamos prendas únicas numeradas (`#001`, `#002`...).</li>
+            <li><strong>Avistamientos:</strong> Registro fotográfico editorial de cada pieza antes de ser adoptada.</li>
+            <li><strong>La Órbita:</strong> Comunidad privada que recibe acceso anticipado 24 h antes de cada explosión.</li>
+            <li><strong>«Trae tu prenda a orbitar»:</strong> Servicio *custom* para transformar prendas con valor emocional del propio cliente.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>✦ Flexibilidad Total de Taller</h3>
+          <p style="margin-bottom:2mm;">Al trabajar con moda recuperada, <strong>la prenda encontrada dicta la siguiente Nova</strong>. El catálogo no es rígido: un drop puede ser desde una corbata intervenida o una blusa hasta un vaquero o una chaqueta *denim* con *Sashiko*.</p>
+          <p><strong>Dos vías técnicas complementarias:</strong></p>
+          <ul style="margin-top:1.5mm;">
+            <li><strong>Vía A · Constelación:</strong> Ilustración manual en puntillismo con tinta textil indeleble.</li>
+            <li><strong>Vía B · Colisión:</strong> Fusión de textiles asiáticos (kimono, *Sashiko*) y prendas occidentales.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box" style="margin-bottom:4.5mm;">
+        <h3>✦ Sistema Visual Oficial («Cosmos Loco» — Paleta Supernova Ácida)</h3>
+        <p>Choque tipográfico entre bloques industriales (<strong>Anton</strong>), cursiva editorial (<strong>Instrument Serif</strong>) y telemetría de laboratorio (<strong>Space Mono</strong>), con la estrella de 8 puntas <strong>✶</strong> sustituyendo a la «E» en <strong>ACR✶TA</strong>.</p>
+        <div class="swatch-row">
+          <div class="sw"><i style="background:#070709"></i><b>#070709</b><br>Tinta Cosmos</div>
+          <div class="sw"><i style="background:#ece8e0"></i><b>#ECE8E0</b><br>Hueso Algodón</div>
+          <div class="sw"><i style="background:#d7ff3b"></i><b>#D7FF3B</b><br>Ácido Estelar</div>
+          <div class="sw"><i style="background:#ff2e4c"></i><b>#FF2E4C</b><br>Carmesí Nova</div>
+          <div class="sw"><i style="background:#8e8a80"></i><b>#8E8A80</b><br>Ceniza Orbital</div>
+        </div>
+      </div>
+
+      <span class="kicker">ACTIVOS YA CONSTRUIDOS Y LISTOS HOY</span>
+      <div class="grid-3">
+        <div class="box">
+          <h3>1. Producto Inaugural</h3>
+          <h4>NOVA 001 «ENANA BLANCA»</h4>
+          <p>Camisa blanca recuperada con ~40.000 puntos a mano. Talla S · 1/1. Sesión fotográfica editorial en 4 ángulos completada.</p>
+        </div>
+        <div class="box">
+          <h3>2. Web Interactiva 24/7</h3>
+          <h4>CORUKAILAB.GITHUB.IO/ACRETA</h4>
+          <p>Portada con explosión de 10.800 partículas que forman <strong>ACR✶TA</strong> interactivo al tacto, Ruta de Novas y versión móvil.</p>
+        </div>
+        <div class="box">
+          <h3>3. Packaging «Cápsula 001»</h3>
+          <h4>7 VECTORES + 5 MOCKUPS</h4>
+          <p>Ticket Astronómico, Pasaporte Orbital, etiqueta cuello, tampón de caucho, faja y precinto <code>SOLO EXISTE 1</code> listos para imprenta (`1,90–3,50 €/ud`).</p>
+        </div>
+      </div>
+
+      <div class="p-foot">
+        <span>ACR✶TA · PLAN DE EMPRESA 2026–2027</span>
+        <span>PÁGINA 02 / 08</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 3: ESTUDIO DE MERCADO Y BUYER PERSONA ==================== -->
+    <section class="page">
+      <div class="p-head">
+        <span>ACR✶TA · PLAN DE EMPRESA</span>
+        <span>02 · ESTUDIO DE MERCADO Y PÚBLICO OBJETIVO</span>
+      </div>
+
+      <span class="kicker">02 · MERCADO ESPAÑA &amp; EUROPA (2025–2026)</span>
+      <h1 class="h1">El hueco real entre el hype <em>y la moda eco</em></h1>
+
+      <div class="grid-4" style="margin-bottom:4.5mm;">
+        <div class="kpi">
+          <span>Gen Z España</span>
+          <strong>87 %</strong>
+          <small>compra segunda mano habitualmente</small>
+        </div>
+        <div class="kpi">
+          <span>Pre-owned autor</span>
+          <strong>3×</strong>
+          <small>crece más rápido que moda tradicional</small>
+        </div>
+        <div class="kpi">
+          <span>Red Vintage</span>
+          <strong>+860</strong>
+          <small>tiendas físicas en España (MAD/BCN/VLC)</small>
+        </div>
+        <div class="kpi">
+          <span>Decisión en Redes</span>
+          <strong>43 %</strong>
+          <small>descubre moda circular en TikTok/Reels</small>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>El espacio vacío que conquista ACR✶TA:</strong> Hoy la compradora joven-adulta en España solo encuentra dos extremos: el <strong>streetwear nacional masificado</strong> (<em>Scuffers, Nude Project</em>: estética potente pero ropa clonada industrialmente) o la <strong>moda sostenible tradicional</strong> (<em>Thinking Mu</em>: ética pero estética «eco-beige» neutra). <strong>ACR✶TA une la actitud y cultura de drop del streetwear con el arte manual 1 de 1.</strong>
+      </div>
+
+      <span class="kicker">PERFILES DE CLIENTA (BUYER PERSONA)</span>
+      <div class="grid-2" style="margin-bottom:4.5mm;">
+        <div class="box box--acid">
+          <h3>★ Perfil Principal (75 % Ventas)</h3>
+          <h4>«VALERIA» · 22–34 AÑOS · CREATIVA URBANA</h4>
+          <ul>
+            <li><strong>Ubicación:</strong> Madrid, Barcelona, Valencia, Bilbao, Sevilla (online España Año 1; Europa Fase 2).</li>
+            <li><strong>Perfil:</strong> Diseñadora, arquitecta, tatuadora, fotógrafa, artista o profesional creativa/digital.</li>
+            <li><strong>Mentalidad:</strong> Odia ir vestida igual que nadie. Prefiere invertir en <strong>1 prenda icónica de 135–285 €</strong> al trimestre que en 5 de <em>fast fashion</em>.</li>
+            <li><strong>Qué la enamora:</strong> El diseño brutalista, las horas reales de puntillismo y sentir que compra una obra coleccionable.</li>
+            <li><strong>Objeción clave:</strong> Talla única 1/1 y cuidado de la tinta → <em>Resuelto con medidas exactas en cm, trato directo en DM y tarjeta de cuidados.</em></li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>✦ Perfil Secundario (25 % Ventas)</h3>
+          <h4>ARTISTAS, ESTILISTAS &amp; REGALO CON HISTORIA</h4>
+          <ul>
+            <li><strong>Escena cultural:</strong> Músicos indie, creadores de contenido y estilistas que necesitan una prenda irrepetible para videoclip, concierto o editorial (máxima visibilidad orgánica).</li>
+            <li><strong>Cliente Custom («Trae tu prenda a orbitar»):</strong> Personas de 25–40 años que quieren rescatar una chaqueta o camisa propia con valor sentimental y convertirla en pieza de autor numerada.</li>
+            <li><strong>Compradora de entrada:</strong> Seguidoras jóvenes que acceden al universo ACR✶TA mediante piezas pequeñas (corbatas, pañuelos, totes de retales a `55–75 €`).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box">
+        <h3>✦ Rango de Precios Validado en Competencia (España y Europa · Piezas 1 de 1)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Categoría 1 de 1</th>
+              <th>Rango real competencia</th>
+              <th>Referentes analizados</th>
+              <th>Posicionamiento ACR✶TA</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Piezas pequeñas / Corbatas / Accesorios</strong></td>
+              <td class="num">50 € – 120 €</td>
+              <td>ByMirene, Tania Marcial</td>
+              <td class="num"><strong>55 € – 75 €</strong></td>
+            </tr>
+            <tr class="is-hl">
+              <td><strong>Camisas / Blusas pintadas a mano</strong></td>
+              <td class="num">90 € – 220 €</td>
+              <td>ByMirene, Pezojos, Pol Avè</td>
+              <td class="num"><strong>125 € – 145 €</strong> (135 €)</td>
+            </tr>
+            <tr>
+              <td><strong>Vaqueros / Faldas / Vestidos upcycling</strong></td>
+              <td class="num">140 € – 320 €</td>
+              <td>Peñalver Brand, L'Arca</td>
+              <td class="num"><strong>180 € – 220 €</strong> (195 €)</td>
+            </tr>
+            <tr>
+              <td><strong>Chaquetas Denim + Kimono / Sashiko</strong></td>
+              <td class="num">230 € – 450 €+</td>
+              <td>Angie Amsterdam, Peñalver</td>
+              <td class="num"><strong>250 € – 320 €</strong> (285 €)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="p-foot">
+        <span>ACR✶TA · PLAN DE EMPRESA 2026–2027</span>
+        <span>PÁGINA 03 / 08</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 4: COMPETENCIA, DAFO Y CAME ==================== -->
+    <section class="page">
+      <div class="p-head">
+        <span>ACR✶TA · PLAN DE EMPRESA</span>
+        <span>02 · COMPETENCIA, MATRIZ DAFO Y ESTRATEGIA CAME</span>
+      </div>
+
+      <span class="kicker">MAPA COMPETITIVO EN ESPAÑA Y EUROPA</span>
+      <h1 class="h1">Cómo nos diferenciamos <em>desde el día uno</em></h1>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Competidor</th>
+            <th>Segmento</th>
+            <th>Precio medio</th>
+            <th>Qué hacen bien</th>
+            <th>Ventaja diferencial de ACR✶TA</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ByMirene / Pezojos</strong></td>
+            <td>Ropa pintada a mano</td>
+            <td class="num">90–320 €</td>
+            <td>Oficio consolidado y encargos personalizados.</td>
+            <td>Estética editorial brutalista, web interactiva y narrativa espacial.</td>
+          </tr>
+          <tr>
+            <td><strong>Peñalver / Pol Avè</strong></td>
+            <td>Upcycling sastrería/denim</td>
+            <td class="num">160–500 €+</td>
+            <td>Gran deconstrucción y presencia en prensa.</td>
+            <td>Rango de entrada más accesible (135 €) y técnica de puntillismo única.</td>
+          </tr>
+          <tr>
+            <td><strong>Tania Marcial / Enneges</strong></td>
+            <td>Street couture underground</td>
+            <td class="num">120–400 €</td>
+            <td>Visten a artistas; estética urbana muy potente.</td>
+            <td>Fusión japonesa/Sashiko + experiencia de packaging coleccionista.</td>
+          </tr>
+          <tr>
+            <td><strong>Angie Amsterdam</strong></td>
+            <td>Denim Sashiko 1/1 (UE)</td>
+            <td class="num">300–430 €</td>
+            <td>Referente europeo en costura visible.</td>
+            <td>Marca nacional cercana (envío 3,90 €) y precios más competitivos.</td>
+          </tr>
+          <tr>
+            <td><strong>Scuffers / Nude Project</strong></td>
+            <td>Streetwear hype (indirecto)</td>
+            <td class="num">60–150 €</td>
+            <td>Comunidad enorme, TikTok y cultura de drops.</td>
+            <td>Exclusividad 1/1 real frente a producción industrial clonada.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <span class="kicker">MATRIZ DAFO (DIAGNÓSTICO ESTRATÉGICO)</span>
+      <div class="grid-2" style="margin-bottom:4.5mm;">
+        <div class="box">
+          <h3>▲ FORTALEZAS (Interno +)</h3>
+          <ul>
+            <li>Identidad visual <strong>«Cosmos Loco»</strong>, web interactiva 24/7 y packaging Cápsula 001 ya creados.</li>
+            <li>Técnica diferencial real: puntillismo (~40.000 puntos) + fusión oriental/occidental.</li>
+            <li>Estructura ultra-lean: arranque con <strong>420 €</strong> y equilibrio con 2 prendas/mes.</li>
+            <li>Libertad creativa total: cada prenda rescatada (corbata, blusa, vaquero...) abre una nueva Nova.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>▼ DEBILIDADES (Interno −)</h3>
+          <ul>
+            <li>Capacidad productiva limitada por horas artesanales (8–15 h/prenda → 2–4 piezas/mes).</li>
+            <li>Marca nueva sin audiencia previa consolidada en redes sociales.</li>
+            <li>Talla única por pieza (1/1): riesgo de perder venta si no coincide con la talla de la clienta.</li>
+            <li>Dependencia operativa de una sola creadora (Heidy).</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>▲ OPORTUNIDADES (Externo +)</h3>
+          <ul>
+            <li>Crecimiento acelerado de moda circular (87 % Gen Z en España) y rechazo a la uniformidad.</li>
+            <li>Alta viralidad orgánica del formato «proceso artesanal ASMR» en TikTok y Reels.</li>
+            <li>Servicio <strong>«Trae tu prenda a orbitar»</strong> (80,4 % margen, 0 riesgo de talla ni stock).</li>
+            <li>Colaboraciones con bandas indie, tatuadoras y pop-ups en Madrid/Barcelona/Valencia.</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>▼ AMENAZAS (Externo −)</h3>
+          <ul>
+            <li>Aumento de tiendas vintage y proyectos de upcycling en grandes ciudades.</li>
+            <li>Comparación de precios con <em>fast fashion</em> o Vinted si no se muestra bien el proceso de taller.</li>
+            <li>Posible copia estética de elementos visuales si no se registra la marca en OEPM a medio plazo.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="box box--dark">
+        <h3>✦ ESTRATEGIA CAME — PLAN DE RESPUESTA CONCRETO</h3>
+        <div class="grid-2" style="gap:3mm;">
+          <ul>
+            <li><strong>Corregir debilidad de talla 1/1:</strong> Publicar medidas exactas en cm y ofrecer siempre debajo la opción <em>«Trae tu propia prenda a orbitar»</em>.</li>
+            <li><strong>Afrontar objeción de precio:</strong> Grabar siempre el proceso real (horas, 40.000 puntos y ritual de sellado).</li>
+          </ul>
+          <ul>
+            <li><strong>Mantener fortalezas:</strong> Coherencia absoluta entre web, redes, packaging y trato directo de atelier.</li>
+            <li><strong>Explotar oportunidad:</strong> Convertir la sorpresa de cada prenda rescatada en contenido interactivo donde la comunidad vota la próxima intervención.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-foot">
+        <span>ACR✶TA · PLAN DE EMPRESA 2026–2027</span>
+        <span>PÁGINA 04 / 08</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 5: PLAN ECONÓMICO (PARTE 1: ESCANDALLO) ==================== -->
+    <section class="page">
+      <div class="p-head">
+        <span>ACR✶TA · PLAN DE EMPRESA</span>
+        <span>03 · PLAN ECONÓMICO-FINANCIERO — ESCANDALLO DE PRECIOS</span>
+      </div>
+
+      <span class="kicker">03 · ECONOMÍA UNITARIA DEL TALLER</span>
+      <h1 class="h1">Precios de autor <em>que pagan las horas reales</em></h1>
+      <p class="lead">
+        El escandallo está calculado sobre los costes reales del taller (<strong>prendas vintage seleccionadas + tintas/hilos/retales de 25–45 €</strong>, <strong>8–15 horas por pieza</strong> y <strong>Packaging Cápsula Coleccionista de 3,50 €</strong>) con <strong>IVA 21 % incluido</strong> en el PVP.
+      </p>
+
+      <div class="callout">
+        <strong>Decisión clave validada en el Drop 001 (<em>Enana Blanca</em>):</strong> Al precio inicial de prototipo (<code>85 €</code>), tras restar IVA (21 %), materiales (25 €) y packaging/logística, el margen por 10 h de trabajo bajaba a <code>~3,50 €/hora</code>. Al situarla en <strong>135 €</strong> (rango real español de autor: 90–220 €), el margen neto supera los <strong>75 €–83 € por prenda</strong> (67 %–74 % sobre base imponible).
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Tramo / Tipología orientativa</th>
+            <th class="num">PVP (IVA inc.)</th>
+            <th class="num">Base (sin IVA)</th>
+            <th class="num">Prenda + Mat.</th>
+            <th class="num">Pack Cápsula</th>
+            <th class="num">Margen Neto*</th>
+            <th class="num">Margen %</th>
+            <th class="num">Horas</th>
+            <th class="num">€/hora</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Piezas pequeñas</strong> *(corbata, tote, pañuelo)*</td>
+            <td class="num"><strong>65 €</strong></td>
+            <td class="num">53,72 €</td>
+            <td class="num">5,00 €</td>
+            <td class="num">2,00 €</td>
+            <td class="num"><strong>46,72 €</strong></td>
+            <td class="num">87,0 %</td>
+            <td class="num">3 h</td>
+            <td class="num"><strong>15,57 €</strong></td>
+          </tr>
+          <tr class="is-hl">
+            <td><strong>Camisa / Blusa Puntillismo</strong> *(ej. Enana Blanca)*</td>
+            <td class="num"><strong>135 €</strong></td>
+            <td class="num">111,57 €</td>
+            <td class="num">25,00 €</td>
+            <td class="num">3,50 €</td>
+            <td class="num"><strong>83,07 €</strong></td>
+            <td class="num">74,5 %</td>
+            <td class="num">10 h</td>
+            <td class="num"><strong>8,31 €</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Vaquero / Falda / Vestido</strong> *(intervención media)*</td>
+            <td class="num"><strong>195 €</strong></td>
+            <td class="num">161,16 €</td>
+            <td class="num">35,00 €</td>
+            <td class="num">3,50 €</td>
+            <td class="num"><strong>122,66 €</strong></td>
+            <td class="num">76,1 %</td>
+            <td class="num">12 h</td>
+            <td class="num"><strong>10,22 €</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Chaqueta Denim + Sashiko / Kimono</strong> *(compleja)*</td>
+            <td class="num"><strong>285 €</strong></td>
+            <td class="num">235,54 €</td>
+            <td class="num">45,00 €</td>
+            <td class="num">3,50 €</td>
+            <td class="num"><strong>187,04 €</strong></td>
+            <td class="num">79,4 %</td>
+            <td class="num">14 h</td>
+            <td class="num"><strong>13,36 €</strong></td>
+          </tr>
+          <tr class="is-hl">
+            <td><strong>Custom «Trae tu prenda a orbitar»</strong> *(sin prenda base)*</td>
+            <td class="num"><strong>145 €</strong></td>
+            <td class="num">119,83 €</td>
+            <td class="num">12,00 €</td>
+            <td class="num">3,50 €</td>
+            <td class="num"><strong>104,33 €</strong></td>
+            <td class="num">87,1 %</td>
+            <td class="num">9 h</td>
+            <td class="num"><strong>11,59 €</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="font-size:7.3pt; color:var(--mute); margin-top:-2mm; margin-bottom:5mm;">
+        *En Fase 1 (cobro por DM/WhatsApp + Bizum sin comisión bancaria y envío pagado aparte por la clienta: InPost 3,90 € o domicilio 5,90 €). Al activar Stripe Payment Links en Fase 2, se descuenta únicamente el <code>1,5 % + 0,25 €</code> (~2,30 €–4,50 €/pedido).
+      </p>
+
+      <span class="kicker">PALANCAS DE RENTABILIDAD SIN PERDER LA EXCLUSIVIDAD 1/1</span>
+      <div class="grid-2">
+        <div class="box">
+          <h3>1. Encargos «Trae tu prenda a orbitar» (87 % margen)</h3>
+          <p>Al aportar la clienta su propia prenda (coste base `0 €`), se elimina el riesgo de stock y de talla. Se cobra <strong>50 % por Bizum al aprobar el boceto</strong> y <strong>50 % antes del envío</strong>, financiando el taller por adelantado.</p>
+        </div>
+        <div class="box">
+          <h3>2. Equilibrio entre piezas estrella y piezas pequeñas</h3>
+          <p>Combinar <strong>1 chaqueta o prenda compleja (`285 €`)</strong> con <strong>1–2 prendas medias (`135–195 €`)</strong> y <strong>1 pieza pequeña / corbata (`65 €`)</strong> al mes maximiza los ingresos sin superar las 35–45 horas mensuales de taller.</p>
+        </div>
+      </div>
+
+      <div class="p-foot">
+        <span>ACR✶TA · PLAN DE EMPRESA 2026–2027</span>
+        <span>PÁGINA 05 / 08</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 6: INVERSIÓN, FIJOS Y PREVISIÓN 12 MESES ==================== -->
+    <section class="page">
+      <div class="p-head">
+        <span>ACR✶TA · PLAN DE EMPRESA</span>
+        <span>03 · INVERSIÓN INICIAL, COSTES FIJOS Y PREVISIÓN A 12 MESES</span>
+      </div>
+
+      <span class="kicker">INVERSIÓN INICIAL (CAPEX) Y ESTRUCTURA FIJA (OPEX)</span>
+      <h1 class="h1">Arranque ultra-lean <em>con riesgo mínimo</em></h1>
+
+      <div class="grid-2" style="margin-bottom:4.5mm;">
+        <div class="box">
+          <h3>✦ Inversión Inicial de Arranque (CAPEX)</h3>
+          <table style="margin:1.5mm 0 0;">
+            <tbody>
+              <tr><td>Dominio web propio (1 año; hosting gratis)</td><td class="num">15 €</td></tr>
+              <tr><td>Pack Packaging Cápsula 001 (tampón + 25 cajas + tickets + cinta)</td><td class="num">100 €</td></tr>
+              <tr><td>Lote inicial materias primas (4 prendas base + tintas + hilos)</td><td class="num">220 €</td></tr>
+              <tr><td>Fondo de maniobra / pruebas de fijación y envíos</td><td class="num">85 €</td></tr>
+              <tr class="is-hl"><td><strong>TOTAL ARRANQUE ÁGIL (FASE 1)</strong></td><td class="num"><strong>420 €</strong></td></tr>
+              <tr><td><em>Opcional Fase 2: Registro marca OEPM (Clase 25, 10 años)</em></td><td class="num"><em>+128 €</em></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="box">
+          <h3>✦ Costes Fijos Mensuales (OPEX · España 2026)</h3>
+          <table style="margin:1.5mm 0 0;">
+            <thead>
+              <tr><th>Concepto / Mes</th><th class="num">Esc. A (Mínimo)</th><th class="num">Esc. B (Autónoma)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Cuota RETA Tarifa Plana 2026 (+MEI)</td><td class="num">0,00 €</td><td class="num">88,64 €</td></tr>
+              <tr><td>Gestoría fiscal online</td><td class="num">0,00 €</td><td class="num">45,00 €</td></tr>
+              <tr><td>Dominio / herramientas / correo</td><td class="num">10,00 €</td><td class="num">15,00 €</td></tr>
+              <tr><td>Publicidad de pago (Ads)</td><td class="num">0,00 €</td><td class="num">0,00 €</td></tr>
+              <tr class="is-hl"><td><strong>TOTAL FIJOS MENSUALES</strong></td><td class="num"><strong>10,00 €</strong></td><td class="num"><strong>148,64 €</strong></td></tr>
+              <tr><td><strong>Total fijos anuales (12 meses)</strong></td><td class="num">120 €</td><td class="num">1.784 €</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:4.5mm;">
+        <div class="kpi">
+          <span>Ticket medio ponderado</span>
+          <strong>185 €</strong>
+          <small>Mix camisas, chaquetas y custom</small>
+        </div>
+        <div class="kpi">
+          <span>Margen medio / prenda</span>
+          <strong>~118 €</strong>
+          <small>Fase 1 (Bizum + envío aparte)</small>
+        </div>
+        <div class="kpi">
+          <span>Break-Even (Autónoma)</span>
+          <strong>2 uds/mes</strong>
+          <small>Cubre 100 % de fijos mensuales</small>
+        </div>
+      </div>
+
+      <span class="kicker">PREVISIÓN FINANCIERA A 12 MESES (TOPE REAL: 2–4 PRENDAS/MES)</span>
+      <table>
+        <thead>
+          <tr>
+            <th>Indicador Financiero (Año 1)</th>
+            <th class="num">Conservador<br>(2 prendas/mes)</th>
+            <th class="num">Realista<br>(3 prendas + 1 peq./mes)</th>
+            <th class="num">Optimista<br>(4 prendas + 2 peq./mes)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Volumen anual de piezas</td>
+            <td class="num">24 prendas</td>
+            <td class="num">36 prendas + 12 peq.</td>
+            <td class="num">48 prendas + 24 peq.</td>
+          </tr>
+          <tr>
+            <td><strong>Facturación Bruta (PVP con IVA)</strong></td>
+            <td class="num"><strong>4.200 €</strong></td>
+            <td class="num"><strong>7.440 €</strong></td>
+            <td class="num"><strong>10.800 €</strong></td>
+          </tr>
+          <tr>
+            <td>Ingresos Netos (Base sin IVA 21 %)</td>
+            <td class="num">3.471 €</td>
+            <td class="num">6.149 €</td>
+            <td class="num">8.926 €</td>
+          </tr>
+          <tr>
+            <td>Costes Variables (materiales + packaging)</td>
+            <td class="num">-819 €</td>
+            <td class="num">-1.361 €</td>
+            <td class="num">-1.918 €</td>
+          </tr>
+          <tr class="is-hl">
+            <td><strong>Margen de Contribución Anual</strong></td>
+            <td class="num"><strong>2.652 €</strong></td>
+            <td class="num"><strong>4.788 €</strong></td>
+            <td class="num"><strong>7.008 €</strong></td>
+          </tr>
+          <tr>
+            <td>Costes Fijos Anuales (Escenario B · Autónoma)</td>
+            <td class="num">-1.784 €</td>
+            <td class="num">-1.784 €</td>
+            <td class="num">-1.784 €</td>
+          </tr>
+          <tr class="is-hl">
+            <td><strong>Beneficio Neto Anual (Esc. B · antes IRPF)</strong></td>
+            <td class="num"><strong>+868 €</strong></td>
+            <td class="num"><strong>+3.004 €</strong></td>
+            <td class="num"><strong>+5.224 €</strong></td>
+          </tr>
+          <tr>
+            <td><em>Beneficio Neto Anual (Esc. A · Estructura Mínima)</em></td>
+            <td class="num"><em>+2.532 €</em></td>
+            <td class="num"><em>+4.668 €</em></td>
+            <td class="num"><em>+6.888 €</em></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="box box--acid">
+        <h3>✦ Conclusión Financiera</h3>
+        <p>ACR✶TA es un proyecto <strong>autofinanciable desde el primer trimestre</strong>. La inversión inicial de <strong>420 €</strong> se recupera íntegramente con la venta de las primeras <strong>4 prendas</strong>. Además, al trabajar con piezas `1/1` y encargos cobrados por adelantado, <strong>no existe riesgo de quedarse con stock inmovilizado</strong>.</p>
+      </div>
+
+      <div class="p-foot">
+        <span>ACR✶TA · PLAN DE EMPRESA 2026–2027</span>
+        <span>PÁGINA 06 / 08</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 7: PLAN DE MARKETING Y LANZAMIENTO 30 DÍAS ==================== -->
+    <section class="page">
+      <div class="p-head">
+        <span>ACR✶TA · PLAN DE EMPRESA</span>
+        <span>04 · PLAN DE MARKETING, CONTENIDOS Y LANZAMIENTO (0 € ADS)</span>
+      </div>
+
+      <span class="kicker">04 · EMBUDO ORGÁNICO «DE PUNTO A ÓRBITA»</span>
+      <h1 class="h1">Lanzamiento 100 % orgánico <em>en 30 días</em></h1>
+      <p class="lead">
+        Con un ritmo de 2–4 prendas al mes no hace falta tráfico masivo: basta construir una comunidad fiel de <strong>200–300 personas en «La Órbita»</strong> que esperen cada explosión. Canales: <strong>Instagram + TikTok</strong>, con formato <strong>mixto</strong> (80 % planos estéticos de taller + 20 % apariciones puntuales de Heidy) y <strong>0 € en anuncios</strong>.
+      </p>
+
+      <div class="grid-4" style="margin-bottom:4.5mm;">
+        <div class="box">
+          <h3>35 % · ASMR Taller</h3>
+          <p>Plano macro de manos poniendo puntos de tinta o puntadas Sashiko. Sonido real. Máxima retención.</p>
+        </div>
+        <div class="box">
+          <h3>30 % · Rescate</h3>
+          <p>«De prenda olvidada a Nova». Antes y después de corbatas, blusas o vaqueros rescatados.</p>
+        </div>
+        <div class="box">
+          <h3>20 % · Ritual 1/1</h3>
+          <p>Sellado con tampón, firma de Heidy en el Ticket Astronómico y precinto rojo <code>SOLO EXISTE 1</code>.</p>
+        </div>
+        <div class="box">
+          <h3>15 % · Universo</h3>
+          <p>Grabación de la web interactiva, encuestas en Stories y aparición breve de Heidy en drops clave.</p>
+        </div>
+      </div>
+
+      <span class="kicker">CALENDARIO DE LANZAMIENTO — DROP 001 (ENANA BLANCA)</span>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%;">Semana</th>
+            <th style="width:28%;">Objetivo</th>
+            <th>Acciones clave (3 Reels/TikToks + Stories por semana)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Semana 1</strong><br>Días 1–7</td>
+            <td><strong>Ignición y Misterio</strong><br>Captar primeros 30 leads</td>
+            <td>• Teaser 10s con sonido de tinta y destello <code>ACR✶TA</code>.<br>• Macro ASMR poniendo puntos sin desvelar la prenda entera.<br>• Carrusel explicando el concepto de <em>acreción</em> + link a <em>La Órbita</em>.</td>
+          </tr>
+          <tr class="is-hl">
+            <td><strong>Semana 2</strong><br>Días 8–14</td>
+            <td><strong>Revelación Total</strong><br>Generar deseo y espera</td>
+            <td>• <em>Zoom out</em> revelando <em>Enana Blanca</em> puesta en movimiento.<br>• Reel viral: <em>«La web interactiva que hemos creado para 1 sola camisa»</em>.<br>• Heidy firmando a mano el Ticket #001 y montando la Cápsula 001.</td>
+          </tr>
+          <tr>
+            <td><strong>Semana 3</strong><br>Días 15–21</td>
+            <td><strong>Explosión Nova 001</strong><br>Venta 1/1 + Custom</td>
+            <td>• <strong>Día 15:</strong> Acceso privado 24 h antes a inscritos en <em>La Órbita</em>.<br>• <strong>Día 16:</strong> Apertura pública + lookbook 4 ángulos.<br>• <strong>Día 20:</strong> Salida para otras tallas: 2 plazas de <em>«Trae tu prenda a orbitar»</em>.</td>
+          </tr>
+          <tr>
+            <td><strong>Semana 4</strong><br>Días 22–30</td>
+            <td><strong>Siembra Nova 002</strong><br>Préstamos a artistas</td>
+            <td>• Vídeo rescatando la siguiente prenda sorpresa (corbata/blusa/vaquero) pidiendo votos.<br>• Contacto a 5 perfiles locales (banda indie, tatuadora puntillismo, estilista) para cesión 48 h a cambio de fotos editoriales.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="grid-2">
+        <div class="box box--dark">
+          <h3>✦ «Colisiones Estelares» (PR a 0 €)</h3>
+          <p>En lugar de pagar anuncios fríos, ceder temporalmente 1 prenda durante 48–72 h a <strong>2–3 perfiles culturales afines</strong> (5K–40K seguidores: banda indie, tatuadora de <em>blackwork/dotwork</em>, fotógrafo/estilista) genera contenido de prestigio y credibilidad inmediata.</p>
+        </div>
+        <div class="box">
+          <h3>✦ Objetivos Medibles (KPIs 90 Días)</h3>
+          <ul>
+            <li><strong>Mes 1:</strong> 40–60 en <em>La Órbita</em> · 1–2 piezas vendidas · 1 colab.</li>
+            <li><strong>Mes 2:</strong> 110–150 en <em>La Órbita</em> · 2–3 piezas vendidas.</li>
+            <li><strong>Mes 3:</strong> 220–300 en <em>La Órbita</em> · 3–4 piezas/mes constantes.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-foot">
+        <span>ACR✶TA · PLAN DE EMPRESA 2026–2027</span>
+        <span>PÁGINA 07 / 08</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 8: OPERACIONES, LOGÍSTICA, LEGAL Y CHECKLIST ==================== -->
+    <section class="page">
+      <div class="p-head">
+        <span>ACR✶TA · PLAN DE EMPRESA</span>
+        <span>05 · OPERACIONES, LOGÍSTICA, MARCO LEGAL Y CHECKLIST DE ARRANQUE</span>
+      </div>
+
+      <span class="kicker">05 · OPERATIVA DE ATELIER Y LOGÍSTICA</span>
+      <h1 class="h1">Simple, cercano <em>y legalmente blindado</em></h1>
+
+      <div class="grid-2" style="margin-bottom:4.5mm;">
+        <div class="box">
+          <h3>✦ Cobro en 2 Fases (Sin Cuotas Mensuales)</h3>
+          <ul>
+            <li><strong>Fase 1 (Arranque · 0 % comisiones):</strong> Venta directa por <strong>DM de Instagram / WhatsApp + Bizum</strong>. Permite confirmar medidas exactas en cm antes de enviar (reduciendo devoluciones casi a cero).</li>
+            <li><strong>Fase 2 (Escalado web):</strong> Activación de <strong>Stripe Payment Links (`0 €/mes`)</strong> en la web estática actual. Acepta Tarjeta, Apple Pay y Bizum (`1,5 % + 0,25 €`) con cierre automático al venderse la única unidad (`stock = 1`).</li>
+          </ul>
+        </div>
+        <div class="box">
+          <h3>✦ Logística y Envíos (España Península)</h3>
+          <ul>
+            <li><strong>Punto de recogida económico (InPost / Locker):</strong> <code>3,90 €</code> (3–5 días laborables, menor huella de carbono).</li>
+            <li><strong>Envío a domicilio estándar (Packlink / Correos):</strong> <code>5,90 €</code> (48–72 h con código de seguimiento).</li>
+            <li><strong>Recogida en mano local:</strong> <code>0 €</code>.</li>
+            <li><strong>Fijación de tinta:</strong> Todas las piezas en puntillismo pasan por planchado térmico sin vapor (3–5 min) antes del empaquetado.</li>
+          </ul>
+        </div>
+      </div>
+
+      <span class="kicker">MARCO LEGAL Y FISCAL EN ESPAÑA</span>
+      <div class="grid-3" style="margin-bottom:4.5mm;">
+        <div class="box">
+          <h3>1. Fiscalidad y Alta</h3>
+          <p>Alta como <strong>Empresaria Individual (Autónoma)</strong> solicitando en <em>Importass</em> la <strong>Tarifa Plana 2026</strong> (<code>88,64 €/mes</code> con MEI durante 12 meses, prorrogable un 2º año si rendimientos &lt; SMI). Facturación obligatoria por cada venta (incluido Bizum) y liquidación trimestral IVA/IRPF.</p>
+        </div>
+        <div class="box">
+          <h3>2. Etiquetado Textil (UE)</h3>
+          <p><strong>Reglamento UE 1007/2011:</strong> en prendas pintadas, conservar etiqueta de composición original + añadir tarjeta de cuidados de tinta (<em>del revés, máx. 30 °C, no secadora</em>). En prendas deconstruidas/fusión, coser etiqueta ACR✶TA con composición y datos fiscales.</p>
+        </div>
+        <div class="box">
+          <h3>3. Devoluciones (TRLGDCU)</h3>
+          <p><strong>Piezas 1/1 ya terminadas:</strong> por ley online tienen <strong>14 días</strong> de desistimiento (envío de vuelta a cargo del cliente).<br><strong>Encargos Custom («Trae tu prenda»):</strong> <strong>EXENTOS de devolución</strong> por el <strong>Art. 103.c TRLGDCU</strong> (informando expresamente antes del pago).</p>
+        </div>
+      </div>
+
+      <div class="box box--dark" style="margin-bottom:4mm;">
+        <h3>🚀 CHECKLIST INMEDIATA DE PUESTA EN MARCHA (PRÓXIMOS 14 DÍAS)</h3>
+        <div class="grid-2" style="gap:3.5mm; margin-top:1.5mm;">
+          <ul>
+            <li><strong>[ ] 1. Actualizar PVP en la web:</strong> Ajustar <em>Enana Blanca</em> de 85 € a <strong>135 €</strong> y añadir sus medidas exactas en cm + enlace directo a WhatsApp/DM.</li>
+            <li><strong>[ ] 2. Producir Pack Packaging Ágil (~100 €):</strong> Encargar el tampón de caucho `05` y 25 cajas kraft + imprimir primeros 20 Tickets Astronómicos.</li>
+            <li><strong>[ ] 3. Activar perfiles IG y TikTok:</strong> Bio con enlace a <code>corukailab.github.io/acreta</code> y activar el calendario de la Semana 1.</li>
+          </ul>
+          <ul>
+            <li><strong>[ ] 4. Textos legales básicos en web:</strong> Incluir pie con Aviso Legal, Privacidad (para <em>La Órbita</em>) y Envíos/Devoluciones (Art. 103.c).</li>
+            <li><strong>[ ] 5. Registrar dominio propio:</strong> Comprar <code>acreta.es</code> o <code>acretastudio.com</code> (~15 €/año) y apuntarlo a la web actual.</li>
+            <li><strong>[ ] 6. Detonar Nova 001:</strong> Abrir acceso 24 h antes a <em>La Órbita</em> y empezar el rescate grabado de la Nova 002.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-foot">
+        <span>ACR✶TA · SEGUNDA VIDA TEXTIL · CORUKAILAB.GITHUB.IO/ACRETA</span>
+        <span>PÁGINA 08 / 08 · FIN DEL PLAN DE EMPRESA</span>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
