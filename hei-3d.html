@@ -289,6 +289,7 @@
               <button type="button" class="cbtn is-active" data-frame="bust">Busto (Reel)</button>
               <button type="button" class="cbtn" data-frame="full">Cuerpo Completo 360°</button>
               <button type="button" class="cbtn" id="scanBtn">✶ Escáner Nova</button>
+              <button type="button" class="cbtn is-active" id="glassesBtn">🕶️ Gafas Y2K</button>
             </div>
             <div class="ctrl-row">
               <span class="ctrl-label">Control</span>
@@ -454,6 +455,10 @@
     scanGroup.visible = false;
     heiGroup.add(scanGroup);
 
+    // Accesorios modulables (gafas Y2K)
+    const glassesObjs = [];
+    let glassesOn = true;
+
     // Cargar hei-runtime.glb
     const gltfLoader = new GLTFLoader();
     gltfLoader.load(
@@ -468,6 +473,53 @@
             if (obj.geometry.index) triCount += obj.geometry.index.count / 3;
             else triCount += obj.geometry.attributes.position.count / 3;
 
+            const tag = ((obj.name || "") + " " + (obj.parent?.name || "")).toLowerCase();
+            const oldMat = obj.material;
+            if (tag.includes("glasseslenses") || tag.includes("lens")) {
+              obj.material = new THREE.MeshPhysicalMaterial({
+                color: 0x281719,
+                transparent: true,
+                opacity: 0.56,
+                roughness: 0.04,
+                metalness: 0.06,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.03,
+                ior: 1.52,
+                envMapIntensity: 1.8,
+                depthWrite: false,
+                side: THREE.DoubleSide,
+              });
+              obj.renderOrder = 4;
+              glassesObjs.push(obj);
+            } else if (tag.includes("glassesframe") || tag.includes("rim")) {
+              obj.material = new THREE.MeshStandardMaterial({
+                color: 0x16161b,
+                metalness: 0.94,
+                roughness: 0.14,
+                envMapIntensity: 1.6,
+              });
+              glassesObjs.push(obj);
+            } else if (tag.includes("earrings") || tag.includes("starpendant") || tag.includes("toroide") || tag.includes("heistar")) {
+              obj.material = new THREE.MeshStandardMaterial({
+                color: 0xe6e8ee,
+                metalness: 0.95,
+                roughness: 0.12,
+                envMapIntensity: 1.6,
+              });
+            } else if (oldMat) {
+              if (oldMat.map) oldMat.map.anisotropy = 8;
+              obj.material = new THREE.MeshPhysicalMaterial({
+                map: oldMat.map || null,
+                roughnessMap: oldMat.roughnessMap || null,
+                roughness: oldMat.roughnessMap ? 1.0 : 0.62,
+                metalness: 0.01,
+                sheen: 0.24,
+                sheenRoughness: 0.72,
+                sheenColor: new THREE.Color(0xffbfa8),
+                envMapIntensity: 0.85,
+              });
+            }
+
             // Clon wireframe + puntos para el Escáner Nova
             const wireMat = new THREE.MeshBasicMaterial({
               color: 0xd7ff3b,
@@ -477,7 +529,9 @@
               clippingPlanes: [clipBottom, clipTop],
             });
             const wireMesh = new THREE.Mesh(obj.geometry, wireMat);
-            wireMesh.matrixAutoUpdate = true;
+            wireMesh.position.copy(obj.position);
+            wireMesh.quaternion.copy(obj.quaternion);
+            wireMesh.scale.copy(obj.scale);
             scanGroup.add(wireMesh);
 
             const ptsMat = new THREE.PointsMaterial({
@@ -488,6 +542,9 @@
               clippingPlanes: [clipBottom, clipTop],
             });
             const ptsMesh = new THREE.Points(obj.geometry, ptsMat);
+            ptsMesh.position.copy(obj.position);
+            ptsMesh.quaternion.copy(obj.quaternion);
+            ptsMesh.scale.copy(obj.scale);
             scanGroup.add(ptsMesh);
           }
         });
@@ -575,6 +632,12 @@
       scanActive = true;
       scanProgress = 0;
       scanGroup.visible = true;
+    });
+
+    document.getElementById("glassesBtn")?.addEventListener("click", (e) => {
+      glassesOn = !glassesOn;
+      glassesObjs.forEach((o) => { o.visible = glassesOn; });
+      e.currentTarget.classList.toggle("is-active", glassesOn);
     });
 
     // Selector de atmósferas
