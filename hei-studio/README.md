@@ -1,29 +1,25 @@
-# Estudio 3D de «Hei» — Guía de Cambios Rápidos para Futuros Drops
+# HEI 3D Studio · Base Reutilizable de Personaje (V2)
 
-Esta carpeta contiene toda la base reutilizable de **«Hei»**, el avatar/mascota 3D caricaturizado de **ACRETA** generado sobre GPU local (`RTX 4060`) y optimizado en **Blender 5.0.1**.
+Pipeline local para reconstruir, texturizar, vestir y publicar al avatar oficial **Hei** de ACRETA usando NVIDIA CUDA (RTX 4060 / 8 GB VRAM) y Blender 5.0.1.
 
-## Estructura
-- `concepts/` — Referencias maestras (`hei-hero-bust.png`, `hei-front-apose.png`, `hei-back-apose.png`, `hei-turnaround.png`, `hei-drop001-concept.png`) y textura horneada `hei-basecolor-2k.png`.
-- `models/` — `hei-master.blend` (escena editable en Blender), `hei-shape.glb` (escultura multivista), `hei-runtime.glb` (modelo final optimizado para web, ~2.9 MB).
-- `renders/` — 5 vistas de inspección (`check-front`, `check-34`, `check-side`, `check-back`, `check-face`).
-- `scripts/` — Scripts automatizados para reconstruir y optimizar nuevos vestuarios en 3 pasos.
+## Arquitectura V2 (Calidad Pixar / Accesorios 3D Separados)
+1. **Plantilla limpia de 4 vistas sin gafas (`hei-studio/concepts/v2/`):**
+   - `hei-v2-front.png`, `hei-v2-left.png`, `hei-v2-right.png`, `hei-v2-back.png` -> normalizadas a `1024×1024` (`rgba-{front,left,right,back}.png` + `rgba-strip.png`) mediante `hei-studio/scripts/generate-v2-3d.py`.
+2. **Malla 3D multi-vista de alta densidad:**
+   - Reconstruida localmente con `tencent/Hunyuan3D-2mv` (`hunyuan3d-dit-v2-mv`, `octree_resolution=384`, 35 pasos, 4 vistas) -> `hei-studio/models/hei-v2-shape.glb`.
+3. **UV continua en rostro + Horneado 2K con ray-cast BVH y mapa PBR:**
+   - `hei-studio/scripts/blender-v2-bake-prep.py`: limpia islas sueltas, normaliza exactamente a `Z = 0.000..1.700 m`, suaviza piel (`SkinSmooth`), diezma a `~120k` triángulos, proyecta el rostro como **una sola isla UV continua sin cortes** y calcula oclusión por ray-cast BVH.
+   - `hei-studio/scripts/bake-v2-textures.py`: genera `hei-v2-albedo-2k.png` (muestreo bilineal + relleno Voronoi sin sangrado negro + brazos aislados a A-pose) y `hei-v2-roughness-2k.png` (ojos húmedos `0.07`, labios `0.28`, piel `0.55`, pelo `0.42`, tejidos `0.86`, botas `0.30`).
+4. **Accesorios 3D reales modulables + GLB web:**
+   - `hei-studio/scripts/blender-v2-master.py`: construye en 3D independiente sobre coordenadas reales del rostro `HeiGlassesFrame`, `HeiGlassesLenses` (cristal translúcido), `HeiEarrings` (aros + ear cuff) y `HeiStarPendant` (estrella ACRETA en el esternón), guarda `hei-master-v2.blend` y exporta `hei-studio/models/hei-runtime.glb` (~4.3 MB).
 
----
-
-## Cómo cambiar la ropa de «Hei» para un nuevo Drop (en 3 pasos)
-
-1. **Generar el nuevo outfit manteniendo la base de Hei:**
-   Usando `concepts/hei-front-apose.png` (y la foto de la nueva prenda intervenida, igual que hicimos con `concepts/hei-drop001-concept.png`), genera la vista frontal `A-pose` y trasera `A-pose` con fondo `#DCDCDC` plano y guárdalas como `concepts/drop002-front.png` y `concepts/drop002-back.png`.
-
-2. **Reconstruir la malla multivista en tu RTX 4060:**
+## Cómo vestir a Hei con un nuevo Drop en 3 pasos
+1. **Generar las 4 vistas del nuevo Drop** tomando `hei-studio/concepts/v2/hei-v2-front.png` (mismo rostro/pelo/pose) cambiando únicamente la prenda.
+2. **Re-ejecutar reconstrucción / horneado local:**
    ```powershell
-   .\.venv\Scripts\python.exe scripts\generate-local-3d.py --front concepts\drop002-front.png --back concepts\drop002-back.png
+   & "hei-studio\.venv\Scripts\python.exe" "hei-studio\scripts\generate-v2-3d.py"
+   & "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" --background --python "hei-studio\scripts\blender-v2-bake-prep.py"
+   & "hei-studio\.venv\Scripts\python.exe" "hei-studio\scripts\bake-v2-textures.py"
+   & "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" --background --python "hei-studio\scripts\blender-v2-master.py"
    ```
-
-3. **Proyectar textura 2K y exportar para la web en Blender 5.0:**
-   ```powershell
-   .\.venv\Scripts\python.exe scripts\prepare-projected-textures.py
-   & "C:\Program Files\Blender Foundation\Blender 5.0\blender.exe" --background --python scripts\blender-prep.py -- --out models\hei-drop002-runtime.glb
-   ```
-
-El `.GLB` resultante queda automáticamente escalado a `1.70 m`, apoyado en el suelo (`Y=0`), optimizado (~75k triángulos, < 4 MB) y listo para cargarse en `hei-3d.html` o en la portada de `index.html`.
+3. **Previsualizar y grabar Reels 9:16** en `hei-3d.html` (`Modo Reels 9:16` + botón interactivo `🕶️ Gafas Y2K` + `Escáner Nova`).
