@@ -447,12 +447,48 @@
       new GLTFLoader().load("hei-studio/models/hei-runtime.glb", (gltf) => {
         gltf.scene.traverse((o) => {
           if (o.isMesh) {
-            scanGroup.add(new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({
+            const tag = ((o.name || "") + " " + (o.parent?.name || "")).toLowerCase();
+            const oldMat = o.material;
+            if (tag.includes("glasseslenses") || tag.includes("lens")) {
+              o.material = new THREE.MeshPhysicalMaterial({
+                color: 0x281719, transparent: true, opacity: 0.56, roughness: 0.04,
+                metalness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.03, ior: 1.52,
+                envMapIntensity: 1.8, depthWrite: false, side: THREE.DoubleSide,
+              });
+              o.renderOrder = 4;
+            } else if (tag.includes("glassesframe") || tag.includes("rim")) {
+              o.material = new THREE.MeshStandardMaterial({
+                color: 0x16161b, metalness: 0.94, roughness: 0.14, envMapIntensity: 1.6,
+              });
+            } else if (tag.includes("earrings") || tag.includes("starpendant") || tag.includes("toroide") || tag.includes("heistar")) {
+              o.material = new THREE.MeshStandardMaterial({
+                color: 0xe6e8ee, metalness: 0.95, roughness: 0.12, envMapIntensity: 1.6,
+              });
+            } else if (oldMat) {
+              if (oldMat.map) oldMat.map.anisotropy = 8;
+              o.material = new THREE.MeshPhysicalMaterial({
+                map: oldMat.map || null, roughnessMap: oldMat.roughnessMap || null,
+                roughness: oldMat.roughnessMap ? 1.0 : 0.62, metalness: 0.01,
+                sheen: 0.24, sheenRoughness: 0.72, sheenColor: new THREE.Color(0xffbfa8),
+                envMapIntensity: 0.85,
+              });
+            }
+
+            const wMesh = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({
               color: 0xd7ff3b, wireframe: true, transparent: true, opacity: 0.65, clippingPlanes: [clipB, clipT],
-            })));
-            scanGroup.add(new THREE.Points(o.geometry, new THREE.PointsMaterial({
+            }));
+            wMesh.position.copy(o.position);
+            wMesh.quaternion.copy(o.quaternion);
+            wMesh.scale.copy(o.scale);
+            scanGroup.add(wMesh);
+
+            const pMesh = new THREE.Points(o.geometry, new THREE.PointsMaterial({
               color: 0xff2e4c, size: 0.014, transparent: true, opacity: 0.9, clippingPlanes: [clipB, clipT],
-            })));
+            }));
+            pMesh.position.copy(o.position);
+            pMesh.quaternion.copy(o.quaternion);
+            pMesh.scale.copy(o.scale);
+            scanGroup.add(pMesh);
           }
         });
         heiRoot.add(gltf.scene);
