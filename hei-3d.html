@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HEI 3D · Estudio Interactivo — ACRETA</title>
+  <meta name="description" content="Explora a Hei en 3D interactivo: la mascota y base de vestuario de ACRETA. Seguimiento de cursor, giro 360°, Escáner Nova y Modo Reels 9:16." />
+  <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --ink: #070709;
+      --ink-2: #121218;
+      --bone: #ece8e0;
+      --acid: #d7ff3b;
+      --crimson: #ff2e4c;
+      --stage-bg: #ff2e4c;
+      --disp: "Anton", Impact, sans-serif;
+      --serif: "Instrument Serif", Georgia, serif;
+      --mono: "Space Mono", ui-monospace, monospace;
+      --sans: "Manrope", system-ui, sans-serif;
+      --ease: cubic-bezier(.19, 1, .22, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--ink); color: var(--bone);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--mono); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+    }
+
+    /* NAV SUPERIOR */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: .8rem clamp(1rem, 3vw, 2.4rem);
+      background: rgba(7, 7, 9, .86); backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid rgba(236, 232, 224, .18);
+    }
+    .topbar__logo { display: inline-flex; align-items: center; text-decoration: none; color: var(--bone); }
+    .topbar__nav { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+    .tlink {
+      font-family: var(--mono); font-size: .64rem; font-weight: 700; letter-spacing: .11em; text-transform: uppercase;
+      padding: .45rem .85rem; border: 1.5px solid var(--bone); color: var(--bone); background: rgba(7,7,9,.6);
+      text-decoration: none; cursor: pointer; transition: background .2s, color .2s, transform .2s var(--ease);
+    }
+    .tlink:hover, .tlink.is-on {
+      background: var(--acid); color: var(--ink); border-color: var(--ink); transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    /* ESCENARIO PRINCIPAL */
+    .studio {
+      position: fixed; inset: 0; z-index: 1;
+      display: grid; place-items: center;
+      background: #0a0a0e;
+      transition: background .45s var(--ease);
+    }
+    .stage-wrap {
+      position: relative; width: 100%; height: 100%;
+      background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.14) 0%, transparent 56%), var(--stage-bg);
+      transition: width .5s var(--ease), height .5s var(--ease), background .45s var(--ease);
+      overflow: hidden;
+    }
+    body.is-reels .stage-wrap {
+      width: min(94vw, calc(88vh * 9 / 16));
+      height: min(88vh, calc(94vw * 16 / 9));
+      margin-top: 2rem;
+      border: 3px solid var(--acid);
+      box-shadow: 12px 12px 0 var(--crimson);
+    }
+    #heiCanvas {
+      width: 100%; height: 100%; display: block;
+      touch-action: none;
+    }
+
+    /* OVERLAY DE CARGA */
+    .loader {
+      position: absolute; inset: 0; z-index: 15;
+      display: grid; place-items: center;
+      background: rgba(7, 7, 9, .78); backdrop-filter: blur(8px);
+      transition: opacity .5s var(--ease);
+    }
+    .loader.is-done { opacity: 0; pointer-events: none; }
+    .loader__box {
+      background: var(--ink); border: 2px solid var(--acid); box-shadow: 8px 8px 0 var(--crimson);
+      padding: 1.2rem 1.8rem; text-align: center; min-width: 260px;
+    }
+    .loader__box strong { font-family: var(--disp); font-size: 1.8rem; letter-spacing: .06em; color: var(--acid); display: block; }
+    .loader__bar { height: 5px; background: rgba(255,255,255,.15); margin-top: .7rem; overflow: hidden; }
+    .loader__bar i { display: block; height: 100%; width: 0%; background: var(--acid); transition: width .2s; }
+
+    /* TELEMETRÍA FLOTANTE + COPY ESTILO REEL */
+    .hud {
+      position: absolute; inset: 0; z-index: 10; pointer-events: none;
+      padding: 5.2rem clamp(1rem, 3vw, 2.5rem) 1.4rem;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    body.is-reels .hud__desktop,
+    body.is-reels .topbar { opacity: 0; pointer-events: none; }
+
+    .reels-exit {
+      display: none; position: fixed; top: 1rem; right: 1rem; z-index: 60;
+      pointer-events: auto;
+    }
+    body.is-reels .reels-exit { display: inline-flex; }
+
+    .hud__top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap;
+    }
+    .badge-chip {
+      background: rgba(7, 7, 9, .86); color: var(--bone);
+      border: 1.5px solid var(--ink); box-shadow: 4px 4px 0 var(--acid);
+      padding: .45rem .85rem;
+    }
+    .badge-chip b { color: var(--acid); }
+
+    .hud__bottom {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 1.2rem; flex-wrap: wrap;
+    }
+    .title-card {
+      background: rgba(7, 7, 9, .88); backdrop-filter: blur(8px);
+      border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--acid);
+      padding: 1rem 1.35rem; max-width: 440px; pointer-events: auto;
+    }
+    .title-card__kicker {
+      display: inline-block; background: var(--acid); color: var(--ink); font-weight: 700;
+      padding: .15rem .5rem; margin-bottom: .45rem;
+    }
+    .title-card h1 {
+      font-family: var(--disp); font-size: clamp(2.4rem, 5vw, 4rem); line-height: .88;
+      text-transform: uppercase; color: var(--bone);
+    }
+    .title-card h1 em {
+      font-family: var(--serif); font-style: italic; font-weight: 400; text-transform: lowercase;
+      color: var(--acid);
+    }
+    .title-card p { font-size: .85rem; line-height: 1.45; color: #d8d4ca; margin-top: .45rem; }
+
+    /* PANEL DE CONTROLES INTERACTIVOS */
+    .controls {
+      pointer-events: auto;
+      background: rgba(7, 7, 9, .9); backdrop-filter: blur(10px);
+      border: 2px solid var(--bone); box-shadow: 8px 8px 0 var(--ink);
+      padding: .9rem 1rem; display: grid; gap: .65rem; max-width: 490px;
+    }
+    .ctrl-row { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+    .ctrl-label { font-family: var(--mono); font-size: .58rem; color: var(--acid); min-width: 68px; text-transform: uppercase; letter-spacing: .1em; }
+    .cbtn {
+      font-family: var(--mono); font-size: .6rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+      padding: .42rem .72rem; border: 1.5px solid rgba(236, 232, 224, .35);
+      background: #14141c; color: var(--bone); cursor: pointer;
+      transition: background .18s, color .18s, border-color .18s, transform .18s var(--ease);
+    }
+    .cbtn:hover, .cbtn.is-active {
+      background: var(--acid); color: var(--ink); border-color: var(--ink);
+      transform: translateY(-1px);
+    }
+    .swatch-dot {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--bone);
+      cursor: pointer; transition: transform .2s var(--ease), border-color .2s;
+    }
+    .swatch-dot.is-active { transform: scale(1.22); border-color: var(--acid); box-shadow: 0 0 0 2px var(--ink); }
+
+    /* CAJÓN DE CONCEPTOS Y FUTUROS DROPS */
+    .drawer {
+      position: fixed; top: 4.4rem; right: 1.4rem; bottom: 1.4rem; z-index: 45;
+      width: min(440px, 92vw);
+      background: var(--bone); color: var(--ink);
+      border: 3px solid var(--ink); box-shadow: 12px 12px 0 var(--acid);
+      display: flex; flex-direction: column;
+      transform: translateX(calc(100% + 2rem)); opacity: 0; pointer-events: none;
+      transition: transform .45s var(--ease), opacity .3s;
+    }
+    .drawer.is-open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    .drawer__head {
+      padding: .9rem 1.1rem; border-bottom: 2px solid var(--ink);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--acid); font-weight: 700;
+    }
+    .drawer__body { padding: 1rem 1.1rem; overflow-y: auto; display: grid; gap: 1rem; }
+    .concept-card {
+      background: #fff; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink);
+      overflow: hidden;
+    }
+    .concept-card img { width: 100%; height: auto; display: block; border-bottom: 1.5px solid var(--ink); }
+    .concept-card div { padding: .65rem .8rem; }
+    .concept-card strong { display: block; font-family: var(--disp); font-size: 1.25rem; text-transform: uppercase; }
+    .concept-card p { font-size: .78rem; line-height: 1.4; margin-top: .25rem; color: #333; }
+
+    @media (max-width: 760px) {
+      .topbar { padding: .6rem .9rem; gap: .5rem; }
+      .tlink { padding: .36rem .58rem; font-size: .56rem; }
+      .hud { padding: 4.8rem .8rem .8rem; }
+      .title-card { display: none; }
+      .controls { width: 100%; max-width: 100%; padding: .65rem .75rem; gap: .45rem; }
+      .badge-chip--extra { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGO OFICIAL ACRETA -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <mask id="acretaHMask" maskUnits="userSpaceOnUse" x="-80" y="-80" width="160" height="160">
+        <rect x="-80" y="-80" width="160" height="160" fill="white"/>
+        <g transform="rotate(-24)">
+          <path fill="black" d="M -14.5,-56 Q -6.5,-12.6 0,-9.3 Q 6.5,-12.6 14.5,-56 C 18.1,-13.5 27.3,-4.2 58,0 C 27.3,4.2 18.1,13.5 14.5,56 Q 6.5,12.6 0,9.3 Q -6.5,12.6 -14.5,56 C -18.1,13.5 -27.3,4.2 -58,0 C -27.3,-4.2 -18.1,-13.5 -14.5,-56 Z"/>
+        </g>
+      </mask>
+      <g id="acretaIso">
+        <ellipse cx="0" cy="0" rx="50" ry="34" transform="rotate(-36)" mask="url(#acretaHMask)" fill="currentColor"/>
+      </g>
+      <g id="acretaWord" fill="currentColor">
+        <path d="M 18.5,0 L 35.5,0 L 54,58 L 36.5,58 L 31,42.5 C 32.5,37.5 34.5,35.2 39.2,33.5 C 32.8,31.5 29.2,26.8 27,13.5 C 24.8,26.8 21.2,31.5 14.8,33.5 C 19.5,35.2 21.5,37.5 23,42.5 L 17.5,58 L 0,58 Z"/>
+        <g transform="translate(60,0)"><path d="M 47,20 L 34.2,20 C 32.6,12.8 28.8,9.8 23.8,9.8 C 16,9.8 12.2,16.2 12.2,29 C 12.2,41.8 16,48.2 23.8,48.2 C 28.8,48.2 32.6,45.2 34.2,38 L 47,38 C 44.8,51.5 36.4,59 23.6,59 C 9.1,59 0,47.8 0,29 C 0,10.2 9.1,-1 23.6,-1 C 36.4,-1 44.8,6.5 47,20 Z"/></g>
+        <g transform="translate(118,0)"><path fill-rule="evenodd" d="M 0,0 L 25.5,0 C 38,0 45.2,6.8 45.2,17.6 C 45.2,25.8 40.8,31.8 33.2,34.2 L 47.2,58 L 33.4,58 L 21,35.4 L 12.2,35.4 L 12.2,58 L 0,58 Z M 12.2,10.4 L 12.2,25.2 L 24.2,25.2 C 30,25.2 33,22.4 33,17.8 C 33,13.2 30,10.4 24.2,10.4 Z"/></g>
+        <g transform="translate(176,0)"><path d="M 0,0 L 40.5,0 L 40.5,10.6 L 12.2,10.6 L 12.2,23.6 L 35.5,23.6 L 35.5,34 L 12.2,34 L 12.2,47.4 L 41,47.4 L 41,58 L 0,58 Z"/></g>
+        <g transform="translate(225,0)"><path d="M 0,0 L 44,0 L 44,10.8 L 28.2,10.8 L 28.2,58 L 15.8,58 L 15.8,10.8 L 0,10.8 Z"/></g>
+        <g transform="translate(271,0)"><path d="M 18.5,0 L 35.5,0 L 54,58 L 36.5,58 L 31,42.5 C 32.5,37.5 34.5,35.2 39.2,33.5 C 32.8,31.5 29.2,26.8 27,13.5 C 24.8,26.8 21.2,31.5 14.8,33.5 C 19.5,35.2 21.5,37.5 23,42.5 L 17.5,58 L 0,58 Z"/></g>
+      </g>
+    </defs>
+  </svg>
+
+  <!-- NAVEGACIÓN -->
+  <header class="topbar">
+    <a href="index.html" class="topbar__logo" aria-label="Volver a ACRETA">
+      <svg viewBox="0 0 490 136" style="height:1.7rem; width:auto; display:block;" aria-hidden="true">
+        <g transform="translate(68, 68) scale(0.95)" style="color:var(--acid);"><use href="#acretaIso"/></g>
+        <g transform="translate(142, 39) scale(0.98)"><use href="#acretaWord"/></g>
+      </svg>
+    </a>
+    <div class="topbar__nav">
+      <button type="button" class="tlink" id="conceptsToggle">🎨 Base &amp; Futuros Drops</button>
+      <button type="button" class="tlink" id="reelsBtn">📱 Modo Reels 9:16</button>
+      <a href="index.html" class="tlink is-on">← Volver a la Web</a>
+    </div>
+  </header>
+
+  <button type="button" class="tlink is-on reels-exit" id="reelsExitBtn">✕ Salir Modo Reels 9:16</button>
+
+  <!-- ESTUDIO 3D -->
+  <main class="studio">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="heiCanvas"></canvas>
+
+      <div class="loader" id="loader">
+        <div class="loader__box">
+          <strong>DESPERTANDO A HEI 3D…</strong>
+          <span class="mono" id="loaderText">Cargando malla y textura 2K</span>
+          <div class="loader__bar"><i id="loaderBar"></i></div>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="hud__top hud__desktop mono">
+          <div class="badge-chip">PERSONAJE BASE 01 / <b>«HEI» · MASCOTA ACRETA</b></div>
+          <div class="badge-chip badge-chip--extra">MALLA: <b id="statTris">75.000 tris</b> · TEXTURA <b>2048px</b></div>
+        </div>
+
+        <div class="hud__bottom hud__desktop">
+          <div class="title-card">
+            <span class="mono title-card__kicker">AVATAR 3D INTERACTIVO · 第二の命</span>
+            <h1>CONOCE A <em>Hei</em></h1>
+            <p>Mueve el cursor (o desliza en móvil) para que <strong>Hei</strong> te siga con la mirada, cambia entre plano busto editorial y giro 360°, o activa el <strong>Escáner Nova</strong>.</p>
+          </div>
+
+          <div class="controls">
+            <div class="ctrl-row">
+              <span class="ctrl-label">Encuadre</span>
+              <button type="button" class="cbtn is-active" data-frame="bust">Busto (Reel)</button>
+              <button type="button" class="cbtn" data-frame="full">Cuerpo Completo 360°</button>
+              <button type="button" class="cbtn" id="scanBtn">✶ Escáner Nova</button>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label">Control</span>
+              <button type="button" class="cbtn is-active" data-ctrl="cursor">Seguir Cursor</button>
+              <button type="button" class="cbtn" data-ctrl="orbit">Órbita Libre</button>
+              <button type="button" class="cbtn" id="spinBtn">↻ Auto-giro</button>
+            </div>
+            <div class="ctrl-row">
+              <span class="ctrl-label">Fondo</span>
+              <button type="button" class="swatch-dot is-active" data-bg="#ff2e4c" data-rim="#ff3b5c" title="Carmesí Nova" style="background:#ff2e4c"></button>
+              <button type="button" class="swatch-dot" data-bg="#070709" data-rim="#d7ff3b" title="Cosmos Oscuro" style="background:#070709"></button>
+              <button type="button" class="swatch-dot" data-bg="#ece8e0" data-rim="#ff2e4c" title="Lienzo Hueso" style="background:#ece8e0"></button>
+              <button type="button" class="swatch-dot" data-bg="#d7ff3b" data-rim="#070709" title="Ácido ACRETA" style="background:#d7ff3b"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- CAJÓN DE BASE REUTILIZABLE Y FUTUROS DROPS -->
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer__head mono">
+      <span>BASE DE «HEI» · CAMBIO RÁPIDO DE OUTFITS</span>
+      <button type="button" class="tlink" id="drawerClose" style="padding:.25rem .55rem;">✕</button>
+    </div>
+    <div class="drawer__body">
+      <p style="font-size:.82rem; line-height:1.45;">
+        <strong>Hei</strong> está construida como personaje base reutilizable (<em>ver guía en <code>hei-studio/README.md</code></em>): manteniendo su rostro caricaturizado, gafas Y2K y 3 collares de estrella, podemos vestirla con cualquier nueva Nova para la web o Reels.
+      </p>
+      <article class="concept-card">
+        <img src="hei-studio/concepts/hei-drop001-concept.png" alt="Hei vistiendo el Drop 001 Enana Blanca" />
+        <div>
+          <strong>Prueba Outfit · Drop 001 «Enana Blanca»</strong>
+          <p>Demostración del cambio rápido sobre el mismo personaje base: camisa blanca de algodón con la ilustración en puntillismo de ACRETA.</p>
+        </div>
+      </article>
+      <article class="concept-card">
+        <img src="hei-studio/concepts/hei-hero-bust.png" alt="Retrato Busto Editorial de Hei" />
+        <div>
+          <strong>Busto Editorial (Estilo Reel Instagram)</strong>
+          <p>Encuadre pecho-arriba con luz cálida de estudio y rebote carmesí <code>#FF2E4C</code>.</p>
+        </div>
+      </article>
+      <article class="concept-card">
+        <img src="hei-studio/concepts/hei-turnaround.png" alt="Hoja Turnaround 4 vistas de Hei" />
+        <div>
+          <strong>Hoja Turnaround 360° (Outfit Base Urbano)</strong>
+          <p>Frente, 3/4, perfil y espalda alineados en A-pose como plantilla para modelado 3D y futuros drops.</p>
+        </div>
+      </article>
+    </div>
+  </aside>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    const stageWrap = document.getElementById("stageWrap");
+    const canvas = document.getElementById("heiCanvas");
+    const loaderEl = document.getElementById("loader");
+    const loaderBar = document.getElementById("loaderBar");
+    const loaderText = document.getElementById("loaderText");
+    const statTris = document.getElementById("statTris");
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(stageWrap.clientWidth, stageWrap.clientHeight, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.localClippingEnabled = true;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.42;
+
+    const camera = new THREE.PerspectiveCamera(34, stageWrap.clientWidth / stageWrap.clientHeight, 0.1, 40);
+    camera.position.set(0, 1.32, 1.48);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 0.9;
+    controls.maxDistance = 5.2;
+    controls.maxPolarAngle = Math.PI * 0.53;
+    controls.minPolarAngle = 0.35;
+    controls.target.set(0, 1.26, 0);
+    controls.enabled = false; // Empieza en Modo Seguir Cursor estilo Reel
+
+    // Iluminación estudio (clave cálida + relleno frío + rim dinámico carmesí)
+    const hemi = new THREE.HemisphereLight(0xfff5ec, 0x26080f, 0.55);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.05);
+    keyLight.position.set(-1.9, 2.4, 2.3);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xd9e6ff, 0.85);
+    fillLight.position.set(2.3, 1.5, 1.8);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xff2e4c, 2.4);
+    rimLight.position.set(0.2, 2.1, -2.5);
+    scene.add(rimLight);
+
+    const rimBackPoint = new THREE.PointLight(0xff2e4c, 3.2, 5.5);
+    rimBackPoint.position.set(0, 1.3, -1.25);
+    scene.add(rimBackPoint);
+
+    // Sombra suave de contacto en el suelo
+    const shadowTexCanvas = document.createElement("canvas");
+    shadowTexCanvas.width = shadowTexCanvas.height = 128;
+    const sctx = shadowTexCanvas.getContext("2d");
+    const sg = sctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    sg.addColorStop(0, "rgba(0,0,0,0.52)");
+    sg.addColorStop(0.55, "rgba(0,0,0,0.18)");
+    sg.addColorStop(1, "rgba(0,0,0,0)");
+    sctx.fillStyle = sg;
+    sctx.fillRect(0, 0, 128, 128);
+    const shadowGeo = new THREE.PlaneGeometry(1.15, 1.15);
+    const shadowMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowTexCanvas), transparent: true, depthWrite: false });
+    const shadowDisc = new THREE.Mesh(shadowGeo, shadowMat);
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = 0.002;
+    scene.add(shadowDisc);
+
+    // Partículas orbitales de ambiente ACRETA
+    const dustCount = 90;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 0.8 + Math.random() * 1.4;
+      dustPos[i * 3] = Math.cos(a) * r;
+      dustPos[i * 3 + 1] = 0.15 + Math.random() * 1.85;
+      dustPos[i * 3 + 2] = -0.35 - Math.random() * 1.6;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({ color: 0xd7ff3b, size: 0.022, transparent: true, opacity: 0.72 });
+    const dustPts = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustPts);
+
+    // Grupo contenedor del avatar
+    const heiGroup = new THREE.Group();
+    scene.add(heiGroup);
+
+    // Escáner Nova (planos de recorte para banda wireframe + nube de puntos)
+    const clipBottom = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const clipTop = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+    let scanActive = false;
+    let scanProgress = 0;
+    let scanGroup = new THREE.Group();
+    scanGroup.visible = false;
+    heiGroup.add(scanGroup);
+
+    // Cargar hei-runtime.glb
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load(
+      "hei-studio/models/hei-runtime.glb",
+      (gltf) => {
+        const model = gltf.scene;
+        let triCount = 0;
+        model.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            if (obj.geometry.index) triCount += obj.geometry.index.count / 3;
+            else triCount += obj.geometry.attributes.position.count / 3;
+
+            // Clon wireframe + puntos para el Escáner Nova
+            const wireMat = new THREE.MeshBasicMaterial({
+              color: 0xd7ff3b,
+              wireframe: true,
+              transparent: true,
+              opacity: 0.65,
+              clippingPlanes: [clipBottom, clipTop],
+            });
+            const wireMesh = new THREE.Mesh(obj.geometry, wireMat);
+            wireMesh.matrixAutoUpdate = true;
+            scanGroup.add(wireMesh);
+
+            const ptsMat = new THREE.PointsMaterial({
+              color: 0xff2e4c,
+              size: 0.014,
+              transparent: true,
+              opacity: 0.9,
+              clippingPlanes: [clipBottom, clipTop],
+            });
+            const ptsMesh = new THREE.Points(obj.geometry, ptsMat);
+            scanGroup.add(ptsMesh);
+          }
+        });
+        heiGroup.add(model);
+        statTris.textContent = `${Math.round(triCount).toLocaleString("es-ES")} tris`;
+        loaderBar.style.width = "100%";
+        setTimeout(() => loaderEl.classList.add("is-done"), 250);
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.min(96, Math.round((xhr.loaded / xhr.total) * 100));
+          loaderBar.style.width = pct + "%";
+          loaderText.textContent = `Descargando modelo 3D (${pct}%)…`;
+        }
+      },
+      (err) => {
+        loaderText.textContent = "Error cargando hei-runtime.glb";
+        console.error(err);
+      }
+    );
+
+    // Estados de cámara y control
+    let frameMode = "bust"; // "bust" | "full"
+    let ctrlMode = "cursor"; // "cursor" | "orbit"
+    let autoSpin = false;
+    let isReels = false;
+    const pointer = { nx: 0, ny: 0 };
+
+    const camGoal = new THREE.Vector3(0, 1.33, 1.66);
+    const tgtGoal = new THREE.Vector3(0, 1.29, 0);
+    let cameraLerpActive = true;
+
+    function setFrameMode(mode) {
+      frameMode = mode;
+      cameraLerpActive = true;
+      const isPortrait = stageWrap.clientWidth < 680 || (stageWrap.clientWidth / Math.max(1, stageWrap.clientHeight)) < 0.8;
+      if (mode === "bust") {
+        camGoal.set(0, isPortrait ? 1.30 : 1.33, isPortrait ? 2.18 : 1.66);
+        tgtGoal.set(0, isPortrait ? 1.23 : 1.29, 0);
+      } else {
+        camGoal.set(0, 1.02, isPortrait ? 4.35 : 3.45);
+        tgtGoal.set(0, isPortrait ? 0.82 : 0.88, 0);
+      }
+      document.querySelectorAll("[data-frame]").forEach((b) => b.classList.toggle("is-active", b.dataset.frame === mode));
+    }
+    setFrameMode("bust");
+
+    function setCtrlMode(mode) {
+      ctrlMode = mode;
+      controls.enabled = mode === "orbit";
+      if (mode === "cursor") {
+        autoSpin = false;
+        document.getElementById("spinBtn").classList.remove("is-active");
+        setFrameMode(frameMode);
+      }
+      document.querySelectorAll("[data-ctrl]").forEach((b) => b.classList.toggle("is-active", b.dataset.ctrl === mode));
+    }
+
+    stageWrap.addEventListener("pointermove", (e) => {
+      const r = stageWrap.getBoundingClientRect();
+      pointer.nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointer.ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+    });
+    stageWrap.addEventListener("pointerleave", () => {
+      pointer.nx = 0;
+      pointer.ny = 0;
+    });
+
+    document.querySelectorAll("[data-frame]").forEach((btn) => {
+      btn.addEventListener("click", () => setFrameMode(btn.dataset.frame));
+    });
+    document.querySelectorAll("[data-ctrl]").forEach((btn) => {
+      btn.addEventListener("click", () => setCtrlMode(btn.dataset.ctrl));
+    });
+    document.getElementById("spinBtn").addEventListener("click", (e) => {
+      autoSpin = !autoSpin;
+      e.currentTarget.classList.toggle("is-active", autoSpin);
+      if (autoSpin) {
+        setCtrlMode("orbit");
+        setFrameMode("full");
+      }
+    });
+
+    document.getElementById("scanBtn").addEventListener("click", () => {
+      scanActive = true;
+      scanProgress = 0;
+      scanGroup.visible = true;
+    });
+
+    // Selector de atmósferas
+    document.querySelectorAll(".swatch-dot").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch-dot").forEach((b) => b.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        stageWrap.style.setProperty("--stage-bg", btn.dataset.bg);
+        rimLight.color.set(btn.dataset.rim);
+        rimBackPoint.color.set(btn.dataset.rim);
+      });
+    });
+
+    // Modo Reels 9:16
+    const toggleReels = (on) => {
+      isReels = on;
+      document.body.classList.toggle("is-reels", on);
+      if (on) {
+        setCtrlMode("cursor");
+        setFrameMode("bust");
+      }
+      setTimeout(onResize, 320);
+    };
+    document.getElementById("reelsBtn").addEventListener("click", () => toggleReels(true));
+    document.getElementById("reelsExitBtn").addEventListener("click", () => toggleReels(false));
+
+    // Cajón conceptos
+    const drawer = document.getElementById("drawer");
+    document.getElementById("conceptsToggle").addEventListener("click", () => {
+      drawer.classList.toggle("is-open");
+    });
+    document.getElementById("drawerClose").addEventListener("click", () => {
+      drawer.classList.remove("is-open");
+    });
+
+    function onResize() {
+      const w = stageWrap.clientWidth;
+      const h = stageWrap.clientHeight;
+      camera.aspect = w / Math.max(1, h);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+    window.addEventListener("resize", onResize);
+
+    // Cancelar transición suave de cámara si el usuario orbita manualmente
+    controls.addEventListener("start", () => {
+      cameraLerpActive = false;
+    });
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // Respiración idle suave
+      heiGroup.position.y = Math.sin(t * 1.9) * 0.008;
+
+      if (ctrlMode === "cursor") {
+        // En Modo Reels 9:16 hace un paneo suave de mirada izq-der estilo Reel
+        const nx = isReels ? Math.sin(t * 1.15) * 0.72 : pointer.nx;
+        const ny = isReels ? Math.sin(t * 0.7) * 0.25 : pointer.ny;
+        const targetYaw = nx * 0.44;
+        const targetPitch = ny * 0.14;
+        heiGroup.rotation.y += (targetYaw - heiGroup.rotation.y) * 0.085;
+        heiGroup.rotation.x += (targetPitch - heiGroup.rotation.x) * 0.085;
+      } else {
+        heiGroup.rotation.x += (0 - heiGroup.rotation.x) * 0.08;
+        if (autoSpin) {
+          heiGroup.rotation.y += dt * 0.55;
+        }
+      }
+
+      if (cameraLerpActive) {
+        camera.position.lerp(camGoal, 0.08);
+        controls.target.lerp(tgtGoal, 0.08);
+        if (camera.position.distanceTo(camGoal) < 0.008 && ctrlMode === "orbit") {
+          cameraLerpActive = false;
+        }
+      }
+      controls.update();
+
+      // Partículas suaves
+      dustPts.rotation.y = t * 0.04;
+
+      // Escáner Nova
+      if (scanActive) {
+        scanProgress += dt / 2.2;
+        const y = -0.15 + scanProgress * 2.05;
+        const band = 0.20;
+        clipBottom.constant = -(y - band);
+        clipTop.constant = y + band;
+        if (scanProgress >= 1) {
+          scanActive = false;
+          scanGroup.visible = false;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
