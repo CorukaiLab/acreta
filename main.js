@@ -337,7 +337,8 @@
   function startSequence(fromZero = true) {
     seqTimers.forEach(clearTimeout);
     seqTimers = [];
-    document.body.classList.add("is-intro");
+    heroWasStarted = true;
+    heroEl.classList.add("is-intro");
     phase = "implode";
     phaseTime = performance.now();
     irisRadius = 0;
@@ -359,7 +360,7 @@
 
     seqTimers.push(setTimeout(() => {
       if (introBar) introBar.style.width = "100%";
-      document.body.classList.remove("is-intro");
+      heroEl.classList.remove("is-intro");
       if (heroStatusEl) heroStatusEl.textContent = "Fase: Acreción completada";
     }, tImplode + 3100));
   }
@@ -368,7 +369,18 @@
     computeLayout();
     const build = () => {
       buildParticles(sampleLogoToDots());
-      startSequence(true);
+      // Lanza la primera explosión cuando la sección #ignicion entra en pantalla
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          if (entries[0].isIntersecting && !heroWasStarted) {
+            startSequence(true);
+            io.disconnect();
+          }
+        }, { threshold: 0.22 });
+        io.observe(heroEl);
+      } else {
+        startSequence(true);
+      }
     };
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(build).catch(build);
@@ -377,7 +389,8 @@
     }
   }
 
-  const heroEl = $("#hero");
+  const heroEl = $("#ignicion") || $("#hero");
+  let heroWasStarted = false;
   heroEl.addEventListener("pointermove", (e) => {
     const r = canvas.getBoundingClientRect();
     heroMouse.x = (e.clientX - r.left) * DPR;
@@ -415,7 +428,7 @@
 
   function drawHero(now) {
     const rect = heroEl.getBoundingClientRect();
-    if (rect.bottom < 0) return;
+    if (rect.bottom < 0 || rect.top > innerHeight) return;
 
     // Fondo base espacial oscuro
     ctx.fillStyle = "#070709";
@@ -1103,6 +1116,53 @@
       resizeChartCanvas();
     }, 180);
   });
+
+  /* ---------------- Portada Hei Squish Face (WebGL 1 puro) ---------------- */
+  const heiHero = $("#heiHero");
+  const heiCanvas = $("#heiSquishCanvas");
+  if (heiHero && heiCanvas && typeof window.initHeiSquish === "function") {
+    const squishCtrl = window.initHeiSquish({
+      container: heiHero,
+      canvas: heiCanvas,
+      fallbackImg: $("#heiSquishFallback"),
+      wordmarkEl: $("#heiWordmark"),
+      hintEl: $("#heiSquishHint"),
+      assetRoot: "assets/hei-squish",
+      outfit: "base",
+      backdrop: "dark",
+      multiSection: true,
+    });
+
+    // Ocultar cursor personalizado mientras se estira a Hei para ver el grab / grabbing nativo
+    if (cursor) {
+      heiHero.addEventListener("pointerenter", () => { cursor.style.display = "none"; });
+      heiHero.addEventListener("pointerleave", () => { cursor.style.display = ""; });
+    }
+
+    $$("[data-squish-outfit]", heiHero).forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const outfit = btn.dataset.squishOutfit;
+        $$("[data-squish-outfit]", heiHero).forEach((b) => b.classList.toggle("is-on", b.dataset.squishOutfit === outfit));
+        await squishCtrl.setOutfit(outfit);
+      });
+    });
+
+    const bgBtn = $("#squishBgBtn");
+    let crimsonOn = false;
+    bgBtn?.addEventListener("click", () => {
+      crimsonOn = !crimsonOn;
+      squishCtrl.setBackdrop(crimsonOn ? "crimson" : "dark");
+      bgBtn.classList.toggle("is-on", crimsonOn);
+      bgBtn.textContent = crimsonOn ? "Fondo: Cosmos" : "Fondo: Carmesí";
+    });
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) squishCtrl.resume();
+        else squishCtrl.pause();
+      }, { threshold: 0.02 }).observe(heiHero);
+    }
+  }
 
   initHeroDots();
   requestAnimationFrame(loop);

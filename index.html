@@ -8,18 +8,10 @@
   <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227c" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=League+Spartan:wght@900&family=Space+Mono:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=20261227d" />
 </head>
-<body class="is-intro">
+<body>
 
   <!-- DEFINICIÓN SVG GLOBAL OFICIAL ACRETA (ISOTIPO ESTRELLA-H + WORDMARK DOBLE A) -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -58,7 +50,7 @@
     </a>
     <nav class="nav__links">
       <a href="#manifiesto" class="scramble">Manifiesto</a>
-      <a href="#hei" class="scramble">Hei 3D</a>
+      <a href="#ignicion" class="scramble">Ignición</a>
       <a href="#drop" class="scramble">Drop 001</a>
       <a href="#custom" class="scramble">Custom</a>
       <a href="#proceso" class="scramble">Proceso</a>
@@ -71,70 +63,58 @@
   </header>
 
   <nav class="mobile-nav mono" id="mobileNav" aria-hidden="true">
+    <a href="#heiHero">00 · Hei Interactivo</a>
     <a href="#manifiesto">01 · Manifiesto</a>
-    <a href="#hei">01b · Hei 3D Interactivo</a>
+    <a href="#ignicion">01b · Explosión de Nova (Puntos)</a>
     <a href="#drop">02 · Nova 001 «Enana Blanca»</a>
     <a href="#custom">02b · Trae tu prenda a orbitar</a>
     <a href="#proceso">03 · Fases de formación</a>
     <a href="#avistamientos">04 · Avistamientos</a>
     <a href="#carta">05 · Ruta de Novas</a>
-    <a href="hei-3d.html" class="mobile-nav__accent">✶ Abrir Estudio 3D de Hei →</a>
+    <a href="hei-3d.html" class="mobile-nav__accent">✶ Abrir Hei a pantalla completa →</a>
   </nav>
 
   <main id="top">
 
-    <!-- ================= HERO A PANTALLA COMPLETA: EXPLOSIÓN → FIGURA ================= -->
-    <section class="hero" id="hero">
-      <div class="flash" id="flash" aria-hidden="true"></div>
-      <canvas id="bang"></canvas>
+    <!-- ================= PORTADA HERO: HEI SQUISH FACE (WEBGL 1 PURO) ================= -->
+    <section class="squish-hero" id="heiHero" aria-label="Hei — Mascota interactiva de ACRETA">
+      <h1 class="sr-only">ACRETA — Soy Hei</h1>
 
-      <!-- Telemetría durante la explosión inicial -->
-      <div class="intro" id="intro">
-        <span class="mono intro__kicker">IGNICIÓN ESTELAR · DROP 001</span>
-        <strong class="intro__phase" id="introT">CONCENTRANDO MATERIA…</strong>
-        <div class="intro__bar"><i id="introBar"></i></div>
+      <!-- Wordmark gigante detrás de Hei -->
+      <div class="squish-wordmark" id="heiWordmark" aria-hidden="true">
+        <svg viewBox="0 0 780 168" preserveAspectRatio="none">
+          <text x="390" y="148" textLength="765" lengthAdjust="spacingAndGlyphs" text-anchor="middle" fill="currentColor" font-family="'League Spartan', 'Anton', sans-serif" font-weight="900" font-size="188" letter-spacing="-4">SOY HEI</text>
+        </svg>
       </div>
 
-      <div class="hero__ui">
-        <div class="hero__top mono">
-          <span>Drop 001 / Enana Blanca · 星屑</span>
-          <span id="heroStatus">Fase: Acreción completada</span>
-          <span id="heroCount">0 estrellas</span>
-          <span>AR <b id="coordRA">05h 34m</b> · DEC <b id="coordDEC">+22°</b></span>
-        </div>
+      <!-- Placeholder inmediato + Canvas WebGL 1 en vivo -->
+      <img src="assets/hei-squish/base/smile.png" alt="Hei — Avatar oficial de ACRETA" class="squish-fallback" id="heiSquishFallback" />
+      <canvas class="squish-canvas" id="heiSquishCanvas"></canvas>
 
-        <!-- Nombre accesible para lectores de pantalla (el logo visual ACR✶TA se forma con las partículas en el canvas central) -->
-        <h1 class="sr-only">ACRETA</h1>
+      <!-- Pista junto a la mejilla derecha (desaparece para siempre al primer agarre) -->
+      <div class="squish-hint" id="heiSquishHint" aria-hidden="true">
+        <svg width="42" height="26" viewBox="0 0 42 26" fill="none">
+          <path d="M40 6C30 2 16 3 6 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M5 5.5 6 13l7.4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Venga, pellízcame la cara</span>
+      </div>
 
-        <div class="hero__OverlayBottom">
-          <div class="hero__brand">
-            <span class="mono hero__jp">第二の命 · SEGUNDA VIDA TEXTIL · 1 DE 1</span>
-            <p class="hero__serif">la ropa también <em>explota y vuelve a nacer</em></p>
-          </div>
-
-          <div class="hero__rightPanel">
-            <div class="sticker sticker--spin hero__sticker" aria-hidden="true">
-              <svg viewBox="0 0 200 200">
-                <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
-                <text><textPath href="#circ">PIEZA ÚNICA ✶ SIN REPOSICIÓN ✶ 1 DE 1 ✶ SEGUNDA VIDA ✶ </textPath></text>
-              </svg>
-              <span>1/1</span>
-            </div>
-
-            <div class="hero__controls mono">
-              <button type="button" class="chip is-on" id="boomBtn" data-cursor="¡Boom!">💥 Repetir explosión</button>
-              <button type="button" class="chip" id="modeBtn" data-cursor="Cambiar">Fondo: Lienzo / Cosmos</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="hero__bottom mono">
-          <span class="hero__hint"><i></i> Pasa el cursor sobre el logo ACRETA para dispersar los puntos · Baja para entrar a la web</span>
-          <div class="hero__actions">
-            <a href="#drop" class="hero__cta" data-cursor="Explorar">Entrar al Drop 001 ↓</a>
-          </div>
+      <!-- Pie izquierdo: copy editorial + conmutador instantáneo de outfit y fondo -->
+      <div class="squish-caption-wrap">
+        <p class="squish-caption">
+          <em>Hei</em><sup>®</sup> diseña una órbita textil que no puedes dejar de tocar
+        </p>
+        <div class="squish-switchbar mono">
+          <button type="button" class="squish-pill is-on" data-squish-outfit="base">Urbano Base</button>
+          <button type="button" class="squish-pill" data-squish-outfit="drop001">✶ Drop 001</button>
+          <button type="button" class="squish-pill" id="squishBgBtn">Fondo: Carmesí</button>
+          <a href="hei-3d.html" class="squish-pill squish-pill--link" aria-label="Abrir Hei en modo estudio a pantalla completa">Pantalla completa ↗</a>
         </div>
       </div>
+
+      <!-- Pie derecho: botón píldora ácido -->
+      <a href="#drop" class="squish-cta">EXPLORAR DROP 001 ↓</a>
     </section>
 
     <!-- ================= CINTAS ================= -->
@@ -163,47 +143,52 @@
       <div class="sticker sticker--tag manifesto__sticker" aria-hidden="true">100%<br>recuperado</div>
     </section>
 
-    <!-- ================= CONOCE A HEI: AVATAR 3D INTERACTIVO ================= -->
-    <section class="hei-showcase" id="hei">
-      <div class="hei-showcase__label mono"><span>( 01b )</span><span>Avatar Oficial 3D · Base Reutilizable de Marca</span></div>
+    <!-- ================= IGNICIÓN ESTELAR: EXPLOSIÓN → LOGO ACRETA DE PUNTOS ================= -->
+    <section class="hero nova-explosion" id="ignicion">
+      <div class="flash" id="flash" aria-hidden="true"></div>
+      <canvas id="bang"></canvas>
 
-      <div class="hei-showcase__grid">
-        <div class="hei-stage" id="heiStage" data-cursor="Mueve">
-          <img src="hei-studio/concepts/hei-hero-bust.png" alt="Hei 3D — Avatar oficial de ACRETA" class="hei-stage__fallback" id="heiFallback" />
-          <canvas id="heiHomeCanvas"></canvas>
-          <span class="mono hei-stage__badge" id="heiStageStatus">3D EN VIVO · SIGUE TU CURSOR</span>
-          <div class="hei-stage__bar">
-            <button type="button" class="hei-chip is-on" id="heiFrameBtn" data-cursor="Encuadre">Vista: Busto / Completo</button>
-            <button type="button" class="hei-chip" id="heiOutfitBtn" data-cursor="Vestir">👕 Outfit: Base / Drop 001</button>
-            <button type="button" class="hei-chip" id="heiBgBtn" data-cursor="Fondo">Fondo: Carmesí / Cosmos</button>
-            <button type="button" class="hei-chip" id="heiScanBtn" data-cursor="Escanear">✶ Escáner Nova</button>
-            <button type="button" class="hei-chip is-on" id="heiGlassesBtn" data-cursor="Gafas">🕶️ Gafas</button>
+      <div class="intro" id="intro">
+        <span class="mono intro__kicker">( 01b ) IGNICIÓN ESTELAR · DROP 001</span>
+        <strong class="intro__phase" id="introT">CONCENTRANDO MATERIA…</strong>
+        <div class="intro__bar"><i id="introBar"></i></div>
+      </div>
+
+      <div class="hero__ui">
+        <div class="hero__top mono">
+          <span>( 01b ) Explosión de Nova · ACRETA en puntillismo</span>
+          <span id="heroStatus">Fase: Acreción completada</span>
+          <span id="heroCount">0 estrellas</span>
+          <span>AR <b id="coordRA">05h 34m</b> · DEC <b id="coordDEC">+22°</b></span>
+        </div>
+
+        <div class="hero__OverlayBottom">
+          <div class="hero__brand">
+            <span class="mono hero__jp">第二の命 · SEGUNDA VIDA TEXTIL · 1 DE 1</span>
+            <p class="hero__serif">la ropa también <em>explota y vuelve a nacer</em></p>
+          </div>
+
+          <div class="hero__rightPanel">
+            <div class="sticker sticker--spin hero__sticker" aria-hidden="true">
+              <svg viewBox="0 0 200 200">
+                <defs><path id="circ" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
+                <text><textPath href="#circ">PIEZA ÚNICA ✶ SIN REPOSICIÓN ✶ 1 DE 1 ✶ SEGUNDA VIDA ✶ </textPath></text>
+              </svg>
+              <span>1/1</span>
+            </div>
+
+            <div class="hero__controls mono">
+              <button type="button" class="chip is-on" id="boomBtn" data-cursor="¡Boom!">💥 Repetir explosión</button>
+              <button type="button" class="chip" id="modeBtn" data-cursor="Cambiar">Fondo: Lienzo / Cosmos</button>
+            </div>
           </div>
         </div>
 
-        <div class="hei-showcase__info">
-          <h2 class="hei-showcase__title">CONOCE A<br><em>Hei</em></h2>
-          <p class="hei-showcase__lead">
-            Nuestra musa caricaturizada en <strong>3D interactivo</strong>: gafas ovaladas Y2K, sus tres collares plateados con estrella y estética urbana alternativa. Mueve el cursor sobre ella para que te siga con la mirada.
-          </p>
-          <p class="hei-showcase__sub">
-            Construida como <strong>personaje base reutilizable</strong> para probar al instante cada futuro Drop sobre ella y crear contenido en formato vertical para Instagram Reels y TikTok.
-          </p>
-
-          <div class="hei-concepts">
-            <a href="hei-3d.html" class="hei-concept-card" data-cursor="Ver 3D">
-              <img src="hei-studio/concepts/hei-drop001-concept.png" alt="Hei vistiendo Drop 001 Enana Blanca" />
-              <span class="mono">Hei × Drop 001 «Enana Blanca»</span>
-            </a>
-            <a href="hei-3d.html" class="hei-concept-card" data-cursor="Ver 360°">
-              <img src="hei-studio/concepts/hei-turnaround.png" alt="Base Turnaround 360° de Hei" />
-              <span class="mono">Base 360° · Outfit Urbano</span>
-            </a>
+        <div class="hero__bottom mono">
+          <span class="hero__hint"><i></i> Pasa el cursor sobre el logo ACRETA para dispersar los puntos · Haz clic para detonar otra Nova</span>
+          <div class="hero__actions">
+            <a href="#drop" class="hero__cta" data-cursor="Explorar">Ver Nova 001 ↓</a>
           </div>
-
-          <a href="hei-3d.html" class="btn-acid magnetic" data-cursor="Estudio 3D">
-            <span>Abrir Estudio 3D de Hei (360° + 9:16)</span> <i>→</i>
-          </a>
         </div>
       </div>
     </section>
@@ -584,261 +569,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="img-data.js"></script>
-  <script src="main.js?v=20261227c"></script>
-  <script type="module">
-    import * as THREE from "three";
-    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-
-    const stage = document.getElementById("heiStage");
-    const canvas = document.getElementById("heiHomeCanvas");
-    const fallback = document.getElementById("heiFallback");
-    const statusEl = document.getElementById("heiStageStatus");
-    if (stage && canvas) {
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.localClippingEnabled = true;
-
-      const scene = new THREE.Scene();
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-      scene.environmentIntensity = 0.42;
-
-      const camera = new THREE.PerspectiveCamera(34, stage.clientWidth / Math.max(1, stage.clientHeight), 0.1, 30);
-      camera.position.set(0, 1.32, 1.52);
-
-      scene.add(new THREE.HemisphereLight(0xfff5ec, 0x26080f, 0.55));
-      const key = new THREE.DirectionalLight(0xfff4e6, 2.0);
-      key.position.set(-1.8, 2.4, 2.2);
-      scene.add(key);
-
-      const fill = new THREE.DirectionalLight(0xd9e6ff, 0.85);
-      fill.position.set(2.2, 1.5, 1.8);
-      scene.add(fill);
-
-      const rim = new THREE.DirectionalLight(0xff2e4c, 2.3);
-      rim.position.set(0.2, 2.1, -2.4);
-      scene.add(rim);
-
-      const heiRoot = new THREE.Group();
-      scene.add(heiRoot);
-      const glassesObjs = [];
-      const scanClones = [];
-      let glassesOn = true;
-      let outfitDrop001 = false;
-      let headGroup = null;
-      let eyelidsNode = null;
-      let glassesNode = null;
-      let outfitBaseNode = null;
-      let outfitDrop001Node = null;
-
-      const clipB = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-      const clipT = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-
-      function triggerHeiScan() {
-        scanOn = true;
-        scanP = 0;
-        scanClones.forEach((m) => { m.visible = true; });
-      }
-
-      new GLTFLoader().load("hei-studio/models/hei-runtime.glb?v=v3", (gltf) => {
-        const model = gltf.scene;
-        headGroup = model.getObjectByName("Hei_Head_Group") || null;
-        eyelidsNode = model.getObjectByName("Hei_Eyelids") || null;
-        glassesNode = model.getObjectByName("Hei_Glasses") || null;
-        outfitBaseNode = model.getObjectByName("Outfit_Base") || model.getObjectByName("Hei_Upper_Base") || null;
-        outfitDrop001Node = model.getObjectByName("Outfit_Drop001") || model.getObjectByName("Hei_Drop001_Shirt") || null;
-        if (eyelidsNode) eyelidsNode.scale.set(1, 0.001, 1);
-        if (outfitBaseNode) outfitBaseNode.visible = !outfitDrop001;
-        if (outfitDrop001Node) outfitDrop001Node.visible = outfitDrop001;
-
-        const sourceMeshes = [];
-        model.traverse((o) => {
-          if (o.isMesh) sourceMeshes.push(o);
-        });
-        for (const o of sourceMeshes) {
-          const oldMat = o.material;
-          const matName = (oldMat?.name || "").toLowerCase();
-          const tag = ((o.name || "") + " " + (o.parent?.name || "")).toLowerCase();
-
-          if (matName.includes("glasseslens") || tag.includes("glasseslenses") || tag.includes("lens")) {
-            o.material = new THREE.MeshPhysicalMaterial({
-              color: 0x281719, transparent: true, opacity: 0.56, roughness: 0.04,
-              metalness: 0.06, clearcoat: 1.0, clearcoatRoughness: 0.03, ior: 1.52,
-              envMapIntensity: 1.8, depthWrite: false, side: THREE.DoubleSide,
-            });
-            o.renderOrder = 4;
-            glassesObjs.push(o);
-          } else if (matName.includes("glassesframe") || tag.includes("glassesframe") || tag.includes("rim")) {
-            o.material = new THREE.MeshStandardMaterial({
-              color: 0x16161b, metalness: 0.94, roughness: 0.14, envMapIntensity: 1.6,
-            });
-            glassesObjs.push(o);
-          } else if (
-            matName.includes("silver") ||
-            tag.includes("earrings") ||
-            tag.includes("necklace") ||
-            tag.includes("starpendant") ||
-            tag.includes("toroide") ||
-            tag.includes("heistar")
-          ) {
-            o.material = new THREE.MeshStandardMaterial({
-              color: 0xe8eaef, metalness: 0.95, roughness: 0.11, envMapIntensity: 1.7,
-            });
-          } else if (matName.includes("pearl")) {
-            o.material = new THREE.MeshPhysicalMaterial({
-              color: 0xf6f3ee, roughness: 0.22, metalness: 0.04,
-              clearcoat: 0.72, sheen: 0.2, envMapIntensity: 1.1,
-            });
-          } else if (matName.includes("eyelid") || tag.includes("eyelids")) {
-            o.material = new THREE.MeshPhysicalMaterial({
-              map: oldMat?.map || null, color: oldMat?.map ? 0xffffff : 0xc88d73,
-              roughness: 0.58, metalness: 0.01, sheen: 0.24, sheenRoughness: 0.72,
-              sheenColor: new THREE.Color(0xffbfa8), envMapIntensity: 0.85,
-            });
-          } else if (oldMat) {
-            if (oldMat.map) oldMat.map.anisotropy = 8;
-            o.material = new THREE.MeshPhysicalMaterial({
-              map: oldMat.map || null, roughnessMap: oldMat.roughnessMap || null,
-              roughness: oldMat.roughnessMap ? 1.0 : 0.62, metalness: 0.01,
-              sheen: 0.24, sheenRoughness: 0.72, sheenColor: new THREE.Color(0xffbfa8),
-              envMapIntensity: 0.85,
-            });
-          }
-
-          if (!matName.includes("eyelid") && !tag.includes("eyelids")) {
-            const wMesh = new THREE.Mesh(o.geometry, new THREE.MeshBasicMaterial({
-              color: 0xd7ff3b, wireframe: true, transparent: true, opacity: 0.65, clippingPlanes: [clipB, clipT],
-            }));
-            wMesh.visible = false;
-            wMesh.renderOrder = 5;
-            o.add(wMesh);
-            scanClones.push(wMesh);
-
-            const pMesh = new THREE.Points(o.geometry, new THREE.PointsMaterial({
-              color: 0xff2e4c, size: 0.014, transparent: true, opacity: 0.9, clippingPlanes: [clipB, clipT],
-            }));
-            pMesh.visible = false;
-            pMesh.renderOrder = 5;
-            o.add(pMesh);
-            scanClones.push(pMesh);
-          }
-        }
-        heiRoot.add(model);
-        if (fallback) fallback.classList.add("is-hidden");
-      });
-
-      let fullMode = false, darkMode = false, scanOn = false, scanP = 0, isVisible = false;
-      const ptr = { x: 0, y: 0 };
-      const camGoal = new THREE.Vector3(0, 1.32, 1.52);
-      const lookCur = new THREE.Vector3(0, 1.26, 0);
-      const lookGoal = new THREE.Vector3(0, 1.26, 0);
-
-      stage.addEventListener("pointermove", (e) => {
-        const r = stage.getBoundingClientRect();
-        ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
-        ptr.y = ((e.clientY - r.top) / r.height) * 2 - 1;
-      });
-      stage.addEventListener("pointerleave", () => { ptr.x = 0; ptr.y = 0; });
-
-      document.getElementById("heiFrameBtn")?.addEventListener("click", (e) => {
-        fullMode = !fullMode;
-        e.currentTarget.classList.toggle("is-on", !fullMode);
-        if (fullMode) {
-          camGoal.set(0, 1.0, 3.25);
-          lookGoal.set(0, 0.86, 0);
-        } else {
-          camGoal.set(0, 1.32, 1.52);
-          lookGoal.set(0, 1.26, 0);
-        }
-      });
-
-      document.getElementById("heiBgBtn")?.addEventListener("click", (e) => {
-        darkMode = !darkMode;
-        stage.classList.toggle("is-dark", darkMode);
-        e.currentTarget.classList.toggle("is-on", darkMode);
-        rim.color.set(darkMode ? 0xd7ff3b : 0xff2e4c);
-      });
-
-      document.getElementById("heiOutfitBtn")?.addEventListener("click", (e) => {
-        outfitDrop001 = !outfitDrop001;
-        if (outfitBaseNode) outfitBaseNode.visible = !outfitDrop001;
-        if (outfitDrop001Node) outfitDrop001Node.visible = outfitDrop001;
-        e.currentTarget.classList.toggle("is-on", outfitDrop001);
-        triggerHeiScan();
-      });
-
-      document.getElementById("heiScanBtn")?.addEventListener("click", () => triggerHeiScan());
-
-      document.getElementById("heiGlassesBtn")?.addEventListener("click", (e) => {
-        glassesOn = !glassesOn;
-        if (glassesNode) glassesNode.visible = glassesOn;
-        else glassesObjs.forEach((o) => { o.visible = glassesOn; });
-        e.currentTarget.classList.toggle("is-on", glassesOn);
-      });
-
-      new IntersectionObserver((entries) => {
-        isVisible = entries[0].isIntersecting;
-      }, { threshold: 0.05 }).observe(stage);
-
-      window.addEventListener("resize", () => {
-        camera.aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
-        camera.updateProjectionMatrix();
-        renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-      });
-
-      const clk = new THREE.Clock();
-      function tickHei() {
-        requestAnimationFrame(tickHei);
-        if (!isVisible) return;
-        const dt = Math.min(clk.getDelta(), 0.05);
-        const t = clk.elapsedTime;
-        heiRoot.position.y = Math.sin(t * 1.8) * 0.008;
-        if (eyelidsNode) {
-          const bc = t % 4.2;
-          let bScale = 0.001;
-          if (bc > 4.02) {
-            const p = (bc - 4.02) / 0.18;
-            bScale = Math.max(0.001, Math.sin(p * Math.PI));
-          }
-          eyelidsNode.scale.y = bScale;
-        }
-        if (headGroup) {
-          const headY = fullMode ? (ptr.x * 0.34) : (ptr.x * 0.36);
-          const headX = ptr.y * 0.16;
-          headGroup.rotation.y += (headY - headGroup.rotation.y) * 0.11;
-          headGroup.rotation.x += (headX - headGroup.rotation.x) * 0.11;
-          const bodyY = fullMode ? (ptr.x * 1.05) : (ptr.x * 0.18);
-          const bodyX = ptr.y * 0.05;
-          heiRoot.rotation.y += (bodyY - heiRoot.rotation.y) * 0.075;
-          heiRoot.rotation.x += (bodyX - heiRoot.rotation.x) * 0.075;
-        } else {
-          const targetY = fullMode ? (ptr.x * 1.15) : (ptr.x * 0.45);
-          const targetX = ptr.y * 0.14;
-          heiRoot.rotation.y += (targetY - heiRoot.rotation.y) * 0.08;
-          heiRoot.rotation.x += (targetX - heiRoot.rotation.x) * 0.08;
-        }
-        camera.position.lerp(camGoal, 0.08);
-        lookCur.lerp(lookGoal, 0.08);
-        camera.lookAt(lookCur);
-        if (scanOn) {
-          scanP += dt / 2.2;
-          const y = -0.15 + scanP * 2.05;
-          clipB.constant = -(y - 0.2);
-          clipT.constant = y + 0.2;
-          if (scanP >= 1) {
-            scanOn = false;
-            scanClones.forEach((m) => { m.visible = false; });
-          }
-        }
-        renderer.render(scene, camera);
-      }
-      tickHei();
-    }
-  </script>
+  <script src="hei-squish.js?v=20261227d"></script>
+  <script src="main.js?v=20261227d"></script>
 </body>
 </html>
