@@ -261,7 +261,7 @@
             <button class="btn-acid magnetic" id="claimBtn" data-cursor="¡Mía!"><span>Reclamar pieza · 135€</span> <i>→</i></button>
           </div>
           <div class="drop__sublinks mono">
-            <a href="#custom">¿No es tu talla S? <u>Trae tu propia prenda a orbitar (desde 145€) →</u></a>
+            <a href="#custom">¿No es tu talla S? <u>Próximamente: trae tu propia prenda a orbitar (precios orientativos) →</u></a>
             <button type="button" class="link-plain" data-open-modal="cuidados">Ver cuidados de tinta y guía de medidas ↗</button>
           </div>
           <p class="mono drop__note">✶ Cuando se va, se va. Cada drop es una explosión irrepetible.</p>
@@ -296,7 +296,7 @@
 
     <!-- ================= CUSTOM ATELIER: TRAE TU PRENDA A ORBITAR ================= -->
     <section class="custom" id="custom">
-      <div class="custom__label mono"><span>( 02b )</span><span>Servicio Custom Atelier</span><span>Sin límite de talla · Tu prenda recuperada como pieza 1 de 1</span></div>
+      <div class="custom__label mono"><span>( 02b )</span><span>Servicio Custom Atelier</span><span>Próxima apertura · Sin límite de talla · Tu prenda recuperada 1 de 1</span></div>
       <div class="custom__grid">
         <div class="custom__left">
           <h2 class="custom__title">TRAE TU PRENDA<br><em>a orbitar</em></h2>
@@ -309,51 +309,64 @@
           </div>
 
           <div class="custom__rates">
-            <div class="custom__ratesHead mono"><span>TARIFAS TRANSPARENTES DE ATELIER (IVA INC.)</span><span>2–4 PLAZAS / MES</span></div>
+            <div class="custom__ratesHead mono"><span>PRECIOS ORIENTATIVOS DE ATELIER (IVA INC.)</span><span>PRÓXIMA APERTURA · 2–4 PLAZAS / MES</span></div>
             <dl>
-              <div><dt>Custom «Trae tu prenda a orbitar» (tú aportas la prenda)</dt><dd>Desde 145€</dd></div>
-              <div><dt>Camisas / camisetas puntillismo 1 de 1 (catálogo)</dt><dd>125€ – 145€</dd></div>
-              <div><dt>Pantalones, faldas y vestidos upcycling</dt><dd>180€ – 220€</dd></div>
-              <div><dt>Chaquetas Denim + Kimono / Sashiko</dt><dd>250€ – 320€</dd></div>
-              <div><dt>Línea Cero Residuo (corbatas, pañuelos, retales)</dt><dd>55€ – 75€</dd></div>
+              <div><dt>Custom «Trae tu prenda a orbitar» (tú aportas la prenda)</dt><dd>Desde ~145€</dd></div>
+              <div><dt>Camisas / camisetas puntillismo 1 de 1 (catálogo)</dt><dd>~125€ – 145€</dd></div>
+              <div><dt>Pantalones, faldas y vestidos upcycling</dt><dd>~180€ – 220€</dd></div>
+              <div><dt>Chaquetas Denim + Kimono / Sashiko</dt><dd>~250€ – 320€</dd></div>
+              <div><dt>Línea Cero Residuo (corbatas, pañuelos, retales)</dt><dd>~55€ – 75€</dd></div>
             </dl>
+            <p class="custom__ratesNote mono">✶ Tarifas orientativas. El importe final se confirma en el boceto según tejido, volumen de puntos y complejidad.</p>
           </div>
         </div>
 
-        <form class="custom__form" id="customForm">
-          <div class="custom__formHead mono"><span>SOLICITAR PLAZA CUSTOM</span><span>RESPUESTA EN &lt;24H</span></div>
-          <label>
-            <span class="mono">¿Qué prenda quieres transformar?</span>
-            <select id="customGarment" required>
-              <option value="Camisa / Blusa vintage">Camisa / Blusa (tuya o rescatada)</option>
-              <option value="Chaqueta Denim">Chaqueta Denim</option>
-              <option value="Vaquero / Pantalón">Vaquero / Pantalón</option>
-              <option value="Corbata / Accesorio">Corbata / Falda / Otra prenda</option>
-            </select>
-          </label>
-          <label>
-            <span class="mono">Técnica estelar preferida</span>
-            <select id="customTech" required>
-              <option value="Puntillismo astronómico (~40.000 puntos)">Puntillismo a mano (~40.000 puntos)</option>
-              <option value="Fusión Sashiko + retales japoneses">Fusión Sashiko + retales japoneses</option>
-              <option value="Mixta (asesoramiento Heidy)">Déjaselo elegir a Heidy según la tela</option>
-            </select>
-          </label>
-          <label>
-            <span class="mono">Tu @Instagram o Email para enviarte el boceto</span>
-            <input type="text" id="customContact" required placeholder="@tu_usuario o tu@correo.com" />
-          </label>
-          <label>
-            <span class="mono">Idea breve o talla aproximada (opcional)</span>
-            <textarea id="customIdea" rows="3" placeholder="Ej. Tengo una cazadora vaquera talla M de mi padre y me gustaría combinarla con tela oscura o una constelación en la espalda…"></textarea>
-          </label>
-          <label class="custom__check mono">
-            <input type="checkbox" id="customLegalCheck" required />
-            <span>Entiendo que los encargos personalizados no admiten devolución tras aprobar el boceto (Art. 103.c TRLGDCU) y acepto el aviso de privacidad.</span>
-          </label>
-          <button type="submit" class="btn-acid" data-cursor="Orbitar"><span>Preparar solicitud de órbita</span> <i>→</i></button>
-          <div class="custom__result" id="customResult" hidden></div>
-        </form>
+        <div class="custom__panel">
+          <form class="custom__form custom__form--preview" id="customForm" aria-hidden="true">
+            <div class="custom__formHead mono"><span>SOLICITAR PLAZA CUSTOM</span><span>PRÓXIMAMENTE</span></div>
+            <label>
+              <span class="mono">¿Qué prenda quieres transformar?</span>
+              <select id="customGarment" required disabled tabindex="-1">
+                <option value="Camisa / Blusa vintage">Camisa / Blusa (tuya o rescatada)</option>
+                <option value="Chaqueta Denim">Chaqueta Denim</option>
+                <option value="Vaquero / Pantalón">Vaquero / Pantalón</option>
+                <option value="Corbata / Accesorio">Corbata / Falda / Otra prenda</option>
+              </select>
+            </label>
+            <label>
+              <span class="mono">Técnica estelar preferida</span>
+              <select id="customTech" required disabled tabindex="-1">
+                <option value="Puntillismo astronómico (~40.000 puntos)">Puntillismo a mano (~40.000 puntos)</option>
+                <option value="Fusión Sashiko + retales japoneses">Fusión Sashiko + retales japoneses</option>
+                <option value="Mixta (asesoramiento Heidy)">Déjaselo elegir a Heidy según la tela</option>
+              </select>
+            </label>
+            <label>
+              <span class="mono">Tu @Instagram o Email para enviarte el boceto</span>
+              <input type="text" id="customContact" required disabled tabindex="-1" placeholder="@tu_usuario o tu@correo.com" />
+            </label>
+            <label>
+              <span class="mono">Idea breve o talla aproximada (opcional)</span>
+              <textarea id="customIdea" rows="3" disabled tabindex="-1" placeholder="Ej. Tengo una cazadora vaquera talla M de mi padre y me gustaría combinarla con tela oscura o una constelación en la espalda…"></textarea>
+            </label>
+            <label class="custom__check mono">
+              <input type="checkbox" id="customLegalCheck" required disabled tabindex="-1" />
+              <span>Entiendo que los encargos personalizados no admiten devolución tras aprobar el boceto (Art. 103.c TRLGDCU) y acepto el aviso de privacidad.</span>
+            </label>
+            <button type="submit" class="btn-acid" data-cursor="Orbitar" disabled tabindex="-1"><span>Preparar solicitud de órbita</span> <i>→</i></button>
+            <div class="custom__result" id="customResult" hidden></div>
+          </form>
+
+          <div class="custom__soon" role="status" aria-live="polite">
+            <div class="custom__soonCard">
+              <span class="custom__soonTag mono">FASE 02 · ATELIER EN IGNICIÓN</span>
+              <h3 class="custom__soonTitle">PRÓXIMAMENTE</h3>
+              <p class="custom__soonCopy">Estamos preparando la apertura del servicio <strong>Custom 1 de 1</strong>. Cuando abramos las primeras 2–4 plazas mensuales, podrás enviarnos aquí tu prenda y elegir técnica.</p>
+              <a href="#orbita" class="btn-acid" data-cursor="Órbita"><span>Avísame cuando abra</span> <i>→</i></a>
+              <span class="custom__soonHint mono">✶ Acceso prioritario desde La Órbita</span>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -484,7 +497,7 @@
     <div class="footer__cols mono">
       <a href="mailto:hola@acreta.com">hola@acreta.com</a>
       <a href="#orbita" data-cursor="Instagram">Instagram (Vía Órbita)</a>
-      <a href="#custom" data-cursor="Atelier">Encargos Custom · Bizum</a>
+      <a href="#custom" data-cursor="Atelier">Encargos Custom · Próximamente</a>
       <span>✶ Hecho en España · Materia recuperada · © 2026 ACRETA</span>
     </div>
     <div class="footer__legal mono">
