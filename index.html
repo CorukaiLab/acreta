@@ -9,7 +9,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=League+Spartan:wght@900&family=Space+Mono:wght@400;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261227d" />
+  <link rel="stylesheet" href="styles.css?v=20261227k" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
 
@@ -76,45 +83,63 @@
 
   <main id="top">
 
-    <!-- ================= PORTADA HERO: HEI SQUISH FACE (WEBGL 1 PURO) ================= -->
-    <section class="squish-hero" id="heiHero" aria-label="Hei — Mascota interactiva de ACRETA">
-      <h1 class="sr-only">ACRETA — Soy Hei</h1>
+    <!-- ================= PORTADA HERO: ACRETA HEI STAGE (THREE.JS PBR + PROFUNDIDAD NEURONAL) ================= -->
+    <section class="hei-hero" id="heiHero" data-preset="lima" aria-label="Hei — Musa digital interactiva de ACRETA">
+      <h1 class="sr-only">ACRETA — Moda de Autor 1 de 1 · Hei Stage Interactivo</h1>
 
-      <!-- Wordmark gigante detrás de Hei -->
-      <div class="squish-wordmark" id="heiWordmark" aria-hidden="true">
-        <svg viewBox="0 0 780 168" preserveAspectRatio="none">
-          <text x="390" y="148" textLength="765" lengthAdjust="spacingAndGlyphs" text-anchor="middle" fill="currentColor" font-family="'League Spartan', 'Anton', sans-serif" font-weight="900" font-size="188" letter-spacing="-4">SOY HEI</text>
+      <!-- Capa 0: Guías arquitectónicas editoriales + halo de foco dinámico -->
+      <div class="hei-guides" aria-hidden="true"><span></span><span></span></div>
+      <div class="hei-halo" aria-hidden="true"></div>
+
+      <!-- Coordenada superior sutil -->
+      <div class="hei-coord mono">
+        <span>( 00 )</span>
+        <span>MUSA DIGITAL</span>
+        <span>DROP 001 «ENANA BLANCA» · RELIGHTING PBR</span>
+      </div>
+
+      <!-- Capa 1 (detrás de Hei): Wordmark monumental edge-to-edge con parallax al scroll -->
+      <div class="hei-wordmark" id="heiWordmark" aria-hidden="true">
+        <svg viewBox="0 0 490 136" preserveAspectRatio="xMidYMid meet">
+          <g transform="translate(68, 68) scale(0.95)" style="color:var(--acid);"><use href="#acretaIso"/></g>
+          <g transform="translate(142, 39) scale(0.98)"><use href="#acretaWord"/></g>
         </svg>
       </div>
 
-      <!-- Placeholder inmediato + Canvas WebGL 1 en vivo -->
-      <img src="assets/hei-squish/base/smile.png" alt="Hei — Avatar oficial de ACRETA" class="squish-fallback" id="heiSquishFallback" />
-      <canvas class="squish-canvas" id="heiSquishCanvas"></canvas>
-
-      <!-- Pista junto a la mejilla derecha (desaparece para siempre al primer agarre) -->
-      <div class="squish-hint" id="heiSquishHint" aria-hidden="true">
-        <svg width="42" height="26" viewBox="0 0 42 26" fill="none">
-          <path d="M40 6C30 2 16 3 6 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M5 5.5 6 13l7.4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span>Venga, pellízcame la cara</span>
+      <!-- Capa 2: Escenario 4:5 centrado (Poster inmediato -> WebGL 2 PBR sin parpadeo) -->
+      <div class="hei-stage">
+        <img src="assets/hei-stage/drop001/paint.webp?v=20261227k" alt="Hei — Avatar oficial de ACRETA con camisa Drop 001 Enana Blanca" class="hei-stage__poster" id="heiStagePoster" />
+        <canvas class="hei-stage__canvas" id="heiStageCanvas"></canvas>
       </div>
 
-      <!-- Pie izquierdo: copy editorial + conmutador instantáneo de outfit y fondo -->
-      <div class="squish-caption-wrap">
-        <p class="squish-caption">
-          <em>Hei</em><sup>®</sup> diseña una órbita textil que no puedes dejar de tocar
+      <!-- Velo inferior suave hacia la siguiente sección -->
+      <div class="hei-veil" aria-hidden="true"></div>
+
+      <!-- Capa 3: HUD Editorial limpio -->
+      <div class="hei-hud-left">
+        <p class="hei-caption">
+          <em>Hei</em><sup>®</sup> — iluminación de estudio en tiempo real sobre nuestro Drop 001 pintado a mano
         </p>
-        <div class="squish-switchbar mono">
-          <button type="button" class="squish-pill is-on" data-squish-outfit="base">Urbano Base</button>
-          <button type="button" class="squish-pill" data-squish-outfit="drop001">✶ Drop 001</button>
-          <button type="button" class="squish-pill" id="squishBgBtn">Fondo: Carmesí</button>
-          <a href="hei-3d.html" class="squish-pill squish-pill--link" aria-label="Abrir Hei en modo estudio a pantalla completa">Pantalla completa ↗</a>
+        <div class="hei-switchbar mono">
+          <div class="hei-pillgroup" role="group" aria-label="Look de Hei">
+            <button type="button" class="hei-pill is-on" data-stage-look="drop001">Drop 001</button>
+            <button type="button" class="hei-pill" data-stage-look="studio">Estudio</button>
+          </div>
+          <div class="hei-pillgroup" role="group" aria-label="Atmósfera de luz">
+            <button type="button" class="hei-pill is-on" data-stage-preset="lima">Lima</button>
+            <button type="button" class="hei-pill" data-stage-preset="carmesi">Carmesí</button>
+            <button type="button" class="hei-pill" data-stage-preset="plata">Plata</button>
+          </div>
+          <a href="hei-3d.html" class="hei-pill hei-pill--link" aria-label="Abrir estudio Hei a pantalla completa">Estudio ↗</a>
         </div>
       </div>
 
-      <!-- Pie derecho: botón píldora ácido -->
-      <a href="#drop" class="squish-cta">EXPLORAR DROP 001 ↓</a>
+      <div class="hei-hud-right">
+        <div class="hei-hint mono" id="heiStageHint" aria-hidden="true">
+          <span>Mueve el foco · Pulsa para Onda Nova</span>
+        </div>
+        <a href="#drop" class="hei-cta">EXPLORAR DROP 001 ↓</a>
+      </div>
     </section>
 
     <!-- ================= CINTAS ================= -->
@@ -225,7 +250,7 @@
           <h2 class="drop__name">ENANA<br><em>blanca</em></h2>
           <p class="drop__lead">Camisa blanca recuperada, dibujada a mano con puntillismo. Más de 10 horas de taller punto a punto: de cerca, una constelación; de lejos, una sonrisa que no se olvida.</p>
 
-          <div class="ticket">
+          <div class="ticket spotlight-card">
             <div class="ticket__head mono"><span>Registro de Nova</span><span>#001 · PIEZA ÚNICA</span></div>
             <dl>
               <div><dt>Origen</dt><dd>Camisa algodón 100% · 2ª mano</dd></div>
@@ -264,15 +289,15 @@
           <p>Cada Nova viaja dentro de la <strong>Cápsula 001</strong>: caja kraft con faja ácida, Ticket Astronómico numerado y firmado a mano por Heidy, retal con puntadas neón y precinto rojo «SOLO EXISTE 1».</p>
         </div>
         <div class="capsula__grid">
-          <figure class="capsula__card">
+          <figure class="capsula__card spotlight-card">
             <img src="packaging/mockups/mockup-prototipo-05-monolito-caja-faja.jpg" alt="Caja Cápsula 001 con faja ácida ACRETA y precinto Solo Existe 1" loading="lazy" />
             <figcaption class="mono">01 · Monolito Kraft + Faja Ácida</figcaption>
           </figure>
-          <figure class="capsula__card">
+          <figure class="capsula__card spotlight-card">
             <img src="packaging/mockups/mockup-prototipo-01-ficha-laboratorio.jpg" alt="Ticket Astronómico numerado #001 firmado para la camisa Enana Blanca" loading="lazy" />
             <figcaption class="mono">02 · Ticket Astronómico #001 Firmado</figcaption>
           </figure>
-          <figure class="capsula__card">
+          <figure class="capsula__card spotlight-card">
             <img src="packaging/mockups/mockup-prototipo-04-retal-textil-puntadas.jpg" alt="Etiqueta de cuello y retal textil con puntadas neón de ACRETA" loading="lazy" />
             <figcaption class="mono">03 · Etiqueta Textil + Retal Numerado</figcaption>
           </figure>
@@ -289,9 +314,9 @@
           <p class="custom__lead">¿Llegaste tarde a una Nova o tienes en el armario una camisa, chaqueta o vaquero que ya no te pones? Lo intervenimos en el taller con <strong>puntillismo a mano</strong> o <strong>fusión Sashiko + retales japoneses</strong> para devolvértelo numerado como tu propia Nova.</p>
 
           <div class="custom__steps">
-            <div><span class="mono">01 · BOCETO</span><strong>Propuesta &amp; medidas</strong><p>Estudiamos tu tejido y diseñamos el patrón estelar a medida.</p></div>
-            <div><span class="mono">02 · RESERVA</span><strong>50% por Bizum</strong><p>Aprobado el boceto, arrancas la ignición (7–10 días).</p></div>
-            <div><span class="mono">03 · ENTREGA</span><strong>Cápsula firmada</strong><p>Te mostramos el resultado antes del 50% final y enviamos.</p></div>
+            <div class="spotlight-card"><span class="mono">01 · BOCETO</span><strong>Propuesta &amp; medidas</strong><p>Estudiamos tu tejido y diseñamos el patrón estelar a medida.</p></div>
+            <div class="spotlight-card"><span class="mono">02 · RESERVA</span><strong>50% por Bizum</strong><p>Aprobado el boceto, arrancas la ignición (7–10 días).</p></div>
+            <div class="spotlight-card"><span class="mono">03 · ENTREGA</span><strong>Cápsula firmada</strong><p>Te mostramos el resultado antes del 50% final y enviamos.</p></div>
           </div>
 
           <div class="custom__rates">
@@ -569,7 +594,56 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="img-data.js"></script>
-  <script src="hei-squish.js?v=20261227j"></script>
-  <script src="main.js?v=20261227d"></script>
+  <script src="main.js?v=20261227k"></script>
+  <script type="module">
+    import { initHeiStage } from "./hei-stage.js?v=20261227k";
+
+    const hero = document.getElementById("heiHero");
+    const canvas = document.getElementById("heiStageCanvas");
+    const poster = document.getElementById("heiStagePoster");
+    const hint = document.getElementById("heiStageHint");
+    const cursor = document.getElementById("cursor");
+
+    if (hero && canvas) {
+      const stageCtrl = initHeiStage({
+        container: hero,
+        canvas,
+        posterImg: poster,
+        assetRoot: "assets/hei-stage",
+        look: "drop001",
+        preset: "lima",
+        gridMode: "subtle",
+        onFirstPulse: () => hint?.classList.add("is-dismissed"),
+      });
+
+      if (cursor) {
+        hero.addEventListener("pointerenter", () => { cursor.style.display = "none"; });
+        hero.addEventListener("pointerleave", () => { cursor.style.display = ""; });
+      }
+
+      hero.querySelectorAll("[data-stage-look]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const nextLook = btn.dataset.stageLook;
+          hero.querySelectorAll("[data-stage-look]").forEach((b) => b.classList.toggle("is-on", b.dataset.stageLook === nextLook));
+          await stageCtrl?.setLook(nextLook);
+        });
+      });
+
+      hero.querySelectorAll("[data-stage-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextPreset = btn.dataset.stagePreset;
+          hero.querySelectorAll("[data-stage-preset]").forEach((b) => b.classList.toggle("is-on", b.dataset.stagePreset === nextPreset));
+          stageCtrl?.setPreset(nextPreset);
+        });
+      });
+
+      if ("IntersectionObserver" in window && stageCtrl) {
+        new IntersectionObserver((entries) => {
+          if (entries[0].isIntersecting) stageCtrl.resume();
+          else stageCtrl.pause();
+        }, { threshold: 0.02 }).observe(hero);
+      }
+    }
+  </script>
 </body>
 </html>

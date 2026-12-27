@@ -3,270 +3,331 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ACRETA® — Soy Hei · Squish Face Interactivo</title>
-  <meta name="description" content="Pellizca, estira y cambia el estilo de Hei, la musa interactiva de ACRETA en WebGL 1." />
+  <title>ACRETA® Studio — Hei PBR Interactive Stage</title>
+  <meta name="description" content="Explora a Hei con iluminación PBR direccional en tiempo real, profundidad neuronal, malla estelar y transición a Drop 001 Enana Blanca." />
   <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=League+Spartan:wght@900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --acid: #d7ff3b;
+      --crimson: #ff2e4c;
+      --plata: #b8d0ff;
+      --bone: #ece8e0;
+      --ink: #09090b;
+      --mono: "Space Mono", monospace;
+      --serif: "Instrument Serif", serif;
+    }
     html, body {
       height: 100%;
       overflow: hidden;
-      background: #000;
-    }
-    .hero {
-      position: fixed;
-      inset: 0;
-      touch-action: none;
-      background: #000;
+      background: var(--ink);
       color: #fff;
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-      font-weight: 500;
+    }
+    .studio-shell {
+      --halo-x: 50%;
+      --halo-y: 38%;
+      --halo-col: rgba(215, 255, 59, .22);
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
-      transition: background .35s ease;
+      background: var(--ink);
     }
-    .hero.is-crimson {
-      background: #ff2e4c;
+    .guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
     }
+    .guides span {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,.08) 15%, rgba(255,255,255,.08) 85%, transparent);
+    }
+    .guides span:first-child { left: clamp(24px, 6vw, 88px); }
+    .guides span:last-child { right: clamp(24px, 6vw, 88px); }
+
+    .halo {
+      position: absolute;
+      inset: -12%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle 48vw at var(--halo-x) var(--halo-y), var(--halo-col) 0%, transparent 66%),
+        radial-gradient(ellipse 65% 50% at 50% 42%, rgba(255,255,255,.045) 0%, transparent 72%);
+    }
+
     .nav {
       position: absolute;
-      z-index: 3;
-      top: 28.5px;
-      left: 31px;
-      right: 34px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      z-index: 5;
+      top: 22px;
+      left: clamp(16px, 3vw, 36px);
+      right: clamp(16px, 3vw, 36px);
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      font-size: 15px;
-      line-height: 1.14;
-      letter-spacing: -0.15px;
+      gap: 1rem;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: .12em;
       text-transform: uppercase;
     }
     .nav a, .nav button {
-      color: rgba(255, 255, 255, .77);
+      color: rgba(255, 255, 255, .82);
       text-decoration: none;
-      background: none;
-      border: 0;
+      background: rgba(16, 16, 20, .72);
+      border: 1px solid rgba(255, 255, 255, .2);
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: 999px;
       font: inherit;
       letter-spacing: inherit;
       text-transform: inherit;
       cursor: pointer;
-      transition: color .2s ease;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
     }
-    .nav a:hover, .nav button:hover, .nav button.is-active {
-      color: #fff;
+    .nav a:hover, .nav button:hover {
+      background: var(--acid);
+      border-color: var(--acid);
+      color: #070709;
     }
-    .nav__brand { justify-self: start; color: #fff !important; }
-    .nav__brand sup { font-size: .55em; vertical-align: super; }
-    .nav__mid {
-      justify-self: center;
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .nav__brand {
+      border: 0 !important;
+      background: transparent !important;
+      padding: 0 !important;
+      color: #fff !important;
+      font-weight: 700;
     }
-    .nav__slash { color: rgba(255, 255, 255, .38); }
-    .nav__right { justify-self: end; }
 
     .wordmark {
       position: absolute;
       z-index: 1;
-      left: 31px;
-      top: 108px;
-      width: calc(100% - 63px);
-      aspect-ratio: 1377 / 191.8;
-      color: #fff;
+      left: 50%;
+      top: clamp(72px, 12vh, 130px);
+      width: min(92vw, 1260px);
+      transform: translateX(-50%);
+      color: rgba(236, 232, 224, .92);
       pointer-events: none;
     }
-    .wordmark svg { width: 100%; height: 100%; display: block; }
+    .wordmark svg { width: 100%; height: auto; display: block; }
 
-    .squish-fallback {
+    .stage {
       position: absolute;
       z-index: 2;
-      object-fit: contain;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      height: min(90vh, 940px);
+      aspect-ratio: 4 / 5;
+      max-width: 96vw;
       pointer-events: none;
-      transition: opacity .3s ease;
     }
-    .squish-fallback.is-hidden { opacity: 0; }
-    #squishCanvas {
+    .stage img, .stage canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 2;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity .25s ease;
+      display: block;
     }
-    #squishCanvas.is-ready { opacity: 1; }
+    .stage img { object-fit: contain; object-position: center bottom; transition: opacity .42s ease; }
+    .stage img.is-hidden { opacity: 0; }
+    .stage canvas { opacity: 0; transition: opacity .35s ease; }
+    .studio-shell.is-webgl-ready .stage canvas { opacity: 1; }
 
-    .caption {
+    .veil {
       position: absolute;
-      z-index: 3;
-      left: 31px;
-      bottom: 34.5px;
-      width: 262px;
-      font-size: 16px;
-      line-height: 1.14;
-      letter-spacing: -0.16px;
-      color: #fff;
-      pointer-events: none;
+      left: 0; right: 0; bottom: 0; height: 18%;
+      z-index: 3; pointer-events: none;
+      background: linear-gradient(to bottom, transparent, rgba(9, 9, 11, .84) 70%, #09090b 100%);
     }
-    .caption em { font-style: italic; }
-    .caption sup { font-style: italic; font-size: 10.32px; vertical-align: super; }
+
+    .dock {
+      position: absolute;
+      z-index: 5;
+      left: clamp(16px, 3vw, 36px);
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: min(520px, 60vw);
+    }
+    .caption {
+      font-size: 15px;
+      line-height: 1.25;
+      color: rgba(255, 255, 255, .92);
+    }
+    .caption em { font-family: var(--serif); font-style: italic; font-size: 1.2em; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pillgroup {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(16, 16, 20, .82);
+      border: 1px solid rgba(255, 255, 255, .18);
+      backdrop-filter: blur(10px);
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 0;
+      background: transparent;
+      color: rgba(255, 255, 255, .8);
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease;
+    }
+    .pill:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+    .pill.is-on { background: var(--acid); color: #070709; }
+    .studio-shell[data-preset="carmesi"] .pill[data-preset="carmesi"].is-on { background: var(--crimson); color: #fff; }
+    .studio-shell[data-preset="plata"] .pill[data-preset="plata"].is-on { background: var(--plata); color: #070709; }
 
     .cta {
       position: absolute;
-      z-index: 3;
-      right: 34px;
-      bottom: 34.5px;
-      background: #d7ff3b;
-      color: #000;
+      z-index: 5;
+      right: clamp(16px, 3vw, 36px);
+      bottom: 24px;
+      background: var(--acid);
+      color: #070709;
       border: 0;
-      font-family: inherit;
+      font-family: var(--mono);
+      font-size: 11px;
       font-weight: 700;
-      font-size: 16px;
+      letter-spacing: .11em;
       text-transform: uppercase;
-      padding: 15px 26px;
-      border-radius: 43px;
+      padding: 14px 24px;
+      border-radius: 999px;
       cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0,0,0,.45);
       transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s ease;
     }
     .cta:hover { transform: scale(1.05); background: #fff; }
 
-    .hint {
-      position: absolute;
-      z-index: 3;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 16px;
-      color: rgba(255, 255, 255, .77);
-      pointer-events: none;
-      white-space: nowrap;
-      transition: opacity .6s ease, transform .6s ease;
-    }
-    .hint.is-dismissed {
-      opacity: 0;
-      transform: translateX(8px);
-    }
-
-    .squish-float {
-      position: absolute;
-      z-index: 4;
-      pointer-events: none;
-      animation: squishFloat 1.4s cubic-bezier(.2, .7, .3, 1) forwards;
-    }
-    .squish-float svg { width: 100%; height: 100%; display: block; }
-    @keyframes squishFloat {
-      0% { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0deg); }
-      25% { opacity: 1; transform: translate(calc(var(--dx) * .3), -36px) scale(1) rotate(calc(var(--rot) * .4)); }
-      100% { opacity: 0; transform: translate(var(--dx), -120px) scale(.8) rotate(var(--rot)); }
-    }
-
-    @media (max-width: 1100px) {
-      .nav { font-size: 14px; }
-      .caption, .cta { font-size: 14px; }
-    }
     @media (max-width: 760px) {
-      .nav {
-        top: 18px;
-        left: 16px;
-        right: 16px;
-        font-size: 12px;
-        grid-template-columns: 1fr auto;
+      .caption { display: none; }
+      .stage { height: min(68vh, 560px); bottom: 108px; }
+      .dock {
+        left: 14px; right: 14px; bottom: 68px; max-width: none;
+        align-items: center;
       }
-      .nav__mid { display: none; }
-      .wordmark {
-        top: 56px;
-        left: 16px;
-        width: calc(100% - 32px);
-      }
-      .caption, .hint { display: none; }
+      .controls { justify-content: center; gap: 6px; }
+      .pill { font-size: 9px; padding: 6px 10px; }
       .cta {
-        left: 50%;
-        right: auto;
-        bottom: 22px;
+        left: 50%; right: auto; bottom: 16px;
         transform: translateX(-50%);
-        font-size: 13px;
-        padding: 12px 22px;
+        padding: 12px 20px; font-size: 10.5px;
       }
       .cta:hover { transform: translateX(-50%) scale(1.05); }
     }
   </style>
 </head>
 <body>
-  <section class="hero" id="squishHero">
+  <section class="studio-shell" id="studioShell" data-preset="lima">
+    <div class="guides" aria-hidden="true"><span></span><span></span></div>
+    <div class="halo" aria-hidden="true"></div>
+
     <nav class="nav" aria-label="Navegación Estudio Hei">
-      <a href="index.html" class="nav__brand">ACRETA<sup>®</sup> STUDIO</a>
-      <div class="nav__mid">
-        <button type="button" class="is-active" data-outfit="base">Urbano Base</button>
-        <span class="nav__slash">/</span>
-        <button type="button" data-outfit="drop001">Drop 001</button>
-        <span class="nav__slash">/</span>
-        <button type="button" id="bgSwitchBtn">Carmesí</button>
-      </div>
-      <a href="index.html" class="nav__right">← Volver a la web</a>
+      <a href="index.html" class="nav__brand">ACRETA® · STUDIO</a>
+      <a href="index.html">← Volver a la web</a>
     </nav>
 
-    <div class="wordmark" id="squishWordmark" aria-hidden="true">
-      <svg viewBox="0 0 780 168" preserveAspectRatio="none">
-        <text x="390" y="148" textLength="765" lengthAdjust="spacingAndGlyphs" text-anchor="middle" fill="currentColor" font-family="'League Spartan', sans-serif" font-weight="900" font-size="188" letter-spacing="-4">SOY HEI</text>
+    <div class="wordmark" aria-hidden="true">
+      <svg viewBox="0 0 780 168" preserveAspectRatio="xMidYMid meet">
+        <text x="390" y="148" textLength="750" lengthAdjust="spacingAndGlyphs" text-anchor="middle" fill="currentColor" font-family="'League Spartan', sans-serif" font-weight="900" font-size="188" letter-spacing="-4">ACRETA</text>
       </svg>
     </div>
 
-    <img src="assets/hei-squish/base/smile.png" alt="Hei" class="squish-fallback" id="squishFallback" />
-    <canvas id="squishCanvas"></canvas>
-
-    <div class="hint" id="squishHint" aria-hidden="true">
-      <svg width="42" height="26" viewBox="0 0 42 26" fill="none">
-        <path d="M40 6C30 2 16 3 6 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M5 5.5 6 13l7.4.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-      <span>Venga, pellízcame la cara</span>
+    <div class="stage">
+      <img src="assets/hei-stage/drop001/paint.webp?v=20261227k" alt="Hei — Estudio PBR interactivo de ACRETA" id="studioPoster" />
+      <canvas id="studioCanvas"></canvas>
     </div>
 
-    <p class="caption"><em>Hei</em><sup>®</sup> diseña una órbita textil que no puedes dejar de tocar</p>
-    <button type="button" class="cta" id="swapDropBtn">PONER DROP 001 ✶</button>
+    <div class="veil" aria-hidden="true"></div>
+
+    <div class="dock">
+      <p class="caption"><em>Hei</em><sup>®</sup> · Estudia los materiales de Drop 001 en 2.5D y relighting en tiempo real</p>
+      <div class="controls">
+        <div class="pillgroup" role="group" aria-label="Look de Hei">
+          <button type="button" class="pill is-on" data-look="drop001">Drop 001</button>
+          <button type="button" class="pill" data-look="studio">Estudio</button>
+        </div>
+        <div class="pillgroup" role="group" aria-label="Atmósfera de luz">
+          <button type="button" class="pill is-on" data-preset="lima">Lima</button>
+          <button type="button" class="pill" data-preset="carmesi">Carmesí</button>
+          <button type="button" class="pill" data-preset="plata">Plata</button>
+        </div>
+        <div class="pillgroup" role="group" aria-label="Malla Estelar">
+          <button type="button" class="pill is-on" data-grid="subtle">Malla sutil</button>
+          <button type="button" class="pill" data-grid="intense">Malla estelar</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="cta" id="novaPulseBtn">PULSO NOVA ✶</button>
   </section>
 
-  <script src="hei-squish.js?v=20261227j"></script>
-  <script>
-    const hero = document.getElementById("squishHero");
-    const ctrl = window.initHeiSquish({
-      container: hero,
-      canvas: document.getElementById("squishCanvas"),
-      fallbackImg: document.getElementById("squishFallback"),
-      wordmarkEl: document.getElementById("squishWordmark"),
-      hintEl: document.getElementById("squishHint"),
-      assetRoot: "assets/hei-squish",
-      outfit: "base",
-      backdrop: "dark",
-      multiSection: false,
+  <script type="module">
+    import { initHeiStage } from "./hei-stage.js?v=20261227k";
+
+    const shell = document.getElementById("studioShell");
+    const ctrl = initHeiStage({
+      container: shell,
+      canvas: document.getElementById("studioCanvas"),
+      posterImg: document.getElementById("studioPoster"),
+      assetRoot: "assets/hei-stage",
+      look: "drop001",
+      preset: "lima",
+      gridMode: "subtle",
     });
 
-    let activeOutfit = "base";
-    const swapBtn = document.getElementById("swapDropBtn");
-    async function selectOutfit(name) {
-      activeOutfit = name === "drop001" ? "drop001" : "base";
-      document.querySelectorAll("[data-outfit]").forEach((b) => b.classList.toggle("is-active", b.dataset.outfit === activeOutfit));
-      swapBtn.textContent = activeOutfit === "drop001" ? "VOLVER A BASE ✶" : "PONER DROP 001 ✶";
-      await ctrl.setOutfit(activeOutfit);
-    }
-
-    document.querySelectorAll("[data-outfit]").forEach((b) => {
-      b.addEventListener("click", () => selectOutfit(b.dataset.outfit));
+    shell.querySelectorAll("[data-look]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const l = btn.dataset.look;
+        shell.querySelectorAll("[data-look]").forEach((b) => b.classList.toggle("is-on", b.dataset.look === l));
+        await ctrl?.setLook(l);
+      });
     });
-    swapBtn.addEventListener("click", () => selectOutfit(activeOutfit === "base" ? "drop001" : "base"));
 
-    let crimson = false;
-    const bgBtn = document.getElementById("bgSwitchBtn");
-    bgBtn.addEventListener("click", () => {
-      crimson = !crimson;
-      ctrl.setBackdrop(crimson ? "crimson" : "dark");
-      bgBtn.classList.toggle("is-active", crimson);
+    shell.querySelectorAll("[data-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        shell.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("is-on", b.dataset.preset === p));
+        ctrl?.setPreset(p);
+      });
+    });
+
+    shell.querySelectorAll("[data-grid]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const g = btn.dataset.grid;
+        shell.querySelectorAll("[data-grid]").forEach((b) => b.classList.toggle("is-on", b.dataset.grid === g));
+        ctrl?.setGridMode(g);
+      });
+    });
+
+    document.getElementById("novaPulseBtn")?.addEventListener("click", () => {
+      ctrl?.triggerPulse(0.5, 0.44);
     });
   </script>
 </body>

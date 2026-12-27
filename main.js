@@ -17,14 +17,35 @@
   const mouse = { x: innerWidth / 2, y: innerHeight / 2, sx: innerWidth / 2, sy: innerHeight / 2 };
   addEventListener("pointermove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
 
-  /* ---------------- Smooth scroll (Lenis) + Skew por velocidad ---------------- */
+  /* ---------------- Smooth scroll (Lenis) + GSAP ScrollTrigger + Skew ---------------- */
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let lenis = null;
   let scrollVel = 0;
-  if (typeof window.Lenis !== "undefined") {
+  if (!prefersReduced && typeof window.Lenis !== "undefined") {
     lenis = new window.Lenis({ duration: 1.15, smoothWheel: true });
-    lenis.on("scroll", ({ velocity }) => { scrollVel = velocity; });
+    lenis.on("scroll", ({ velocity }) => {
+      scrollVel = velocity;
+      if (window.ScrollTrigger) window.ScrollTrigger.update();
+    });
     const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
     requestAnimationFrame(raf);
+  }
+  if (!prefersReduced && typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
+    window.gsap.registerPlugin(window.ScrollTrigger);
+    const wm = $("#heiWordmark");
+    if (wm && $("#heiHero")) {
+      window.gsap.to(wm, {
+        yPercent: 26,
+        opacity: 0.45,
+        ease: "none",
+        scrollTrigger: {
+          trigger: "#heiHero",
+          start: "top top",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }
   }
   $$('a[href^="#"]').forEach((a) => {
     a.addEventListener("click", (e) => {
@@ -1117,51 +1138,15 @@
     }, 180);
   });
 
-  /* ---------------- Portada Hei Squish Face (WebGL 1 puro) ---------------- */
-  const heiHero = $("#heiHero");
-  const heiCanvas = $("#heiSquishCanvas");
-  if (heiHero && heiCanvas && typeof window.initHeiSquish === "function") {
-    const squishCtrl = window.initHeiSquish({
-      container: heiHero,
-      canvas: heiCanvas,
-      fallbackImg: $("#heiSquishFallback"),
-      wordmarkEl: $("#heiWordmark"),
-      hintEl: $("#heiSquishHint"),
-      assetRoot: "assets/hei-squish",
-      outfit: "base",
-      backdrop: "dark",
-      multiSection: true,
-    });
-
-    // Ocultar cursor personalizado mientras se estira a Hei para ver el grab / grabbing nativo
-    if (cursor) {
-      heiHero.addEventListener("pointerenter", () => { cursor.style.display = "none"; });
-      heiHero.addEventListener("pointerleave", () => { cursor.style.display = ""; });
-    }
-
-    $$("[data-squish-outfit]", heiHero).forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const outfit = btn.dataset.squishOutfit;
-        $$("[data-squish-outfit]", heiHero).forEach((b) => b.classList.toggle("is-on", b.dataset.squishOutfit === outfit));
-        await squishCtrl.setOutfit(outfit);
-      });
-    });
-
-    const bgBtn = $("#squishBgBtn");
-    let crimsonOn = false;
-    bgBtn?.addEventListener("click", () => {
-      crimsonOn = !crimsonOn;
-      squishCtrl.setBackdrop(crimsonOn ? "crimson" : "dark");
-      bgBtn.classList.toggle("is-on", crimsonOn);
-      bgBtn.textContent = crimsonOn ? "Fondo: Cosmos" : "Fondo: Carmesí";
-    });
-
-    if ("IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => {
-        if (entries[0].isIntersecting) squishCtrl.resume();
-        else squishCtrl.pause();
-      }, { threshold: 0.02 }).observe(heiHero);
-    }
+  /* ---------------- Spotlight reactivo al puntero (tarjetas Drop / Custom) ---------------- */
+  if (!isTouch) {
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest(".spotlight-card");
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${((e.clientX - r.left) / Math.max(1, r.width)) * 100}%`);
+      card.style.setProperty("--my", `${((e.clientY - r.top) / Math.max(1, r.height)) * 100}%`);
+    }, { passive: true });
   }
 
   initHeroDots();
