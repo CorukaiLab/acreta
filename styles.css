@@ -413,15 +413,25 @@ body.is-intro .hero__ui {
   background: var(--acid); color: var(--ink); padding: 0 .25em;
 }
 .pill {
+  position: relative; z-index: 2;
   display: inline-block; vertical-align: middle;
   width: clamp(90px, 13vw, 190px); height: clamp(46px, 6.5vw, 92px);
   border-radius: 100px; overflow: hidden;
   border: 2px solid var(--acid);
   transform: translateY(-.08em);
-  transition: width .5s var(--ease), transform .5s var(--ease);
+  will-change: transform;
+  transition: transform .48s var(--ease), box-shadow .35s var(--ease), border-color .25s;
 }
-.pill:hover { width: clamp(140px, 20vw, 280px); transform: translateY(-.08em) rotate(-4deg); }
-.pill img { width: 100%; height: 100%; object-fit: cover; }
+.pill:hover {
+  z-index: 8;
+  transform: translateY(-.08em) scale(1.42) rotate(-4deg);
+  box-shadow: 0 14px 30px rgba(7,7,9,.55), 6px 6px 0 var(--crimson);
+}
+.pill img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .55s var(--ease);
+}
+.pill:hover img { transform: scale(1.06); }
 .manifesto__sticker {
   position: absolute; right: var(--pad); bottom: 2.5rem;
 }
