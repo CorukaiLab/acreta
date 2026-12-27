@@ -449,6 +449,21 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   color: #ffffff;
   overflow: hidden;
   user-select: none;
+  cursor: default;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hei-hero,
+  .hei-hero .hei-stage,
+  .hei-hero .hei-halo,
+  .hei-hero .hei-coord,
+  .hei-hero .hei-caption {
+    cursor: default;
+  }
+  .hei-hero a,
+  .hei-hero button,
+  .hei-hero .hei-pill {
+    cursor: pointer;
+  }
 }
 
 .hei-guides {
