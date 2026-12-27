@@ -724,12 +724,67 @@ body.is-intro .hero__ui {
   border-bottom: 1px dotted var(--line-d); padding-bottom: .4rem;
 }
 .custom__rates dd { font-family: var(--mono); color: var(--acid); font-weight: 700; white-space: nowrap; }
+.custom__ratesNote {
+  margin-top: .85rem; padding-top: .65rem;
+  border-top: 1px solid var(--line-d);
+  font-size: .58rem; line-height: 1.5; color: #bdb7ac;
+}
 
-.custom__form {
+.custom__panel {
+  position: relative; overflow: hidden;
   background: var(--bone); color: var(--ink);
   border: 3px solid var(--ink); box-shadow: 10px 10px 0 var(--crimson);
+}
+.custom__form {
+  background: transparent; color: var(--ink);
+  border: 0; box-shadow: none;
   padding: clamp(1.3rem, 3vw, 2rem); display: grid; gap: 1rem;
 }
+.custom__form--preview {
+  opacity: .32;
+  filter: blur(1.2px) saturate(.7);
+  pointer-events: none;
+  user-select: none;
+}
+.custom__soon {
+  position: absolute; inset: 0; z-index: 4;
+  display: grid; place-items: center; padding: clamp(1.2rem, 3vw, 2rem);
+  background: radial-gradient(circle at 50% 45%, rgba(7, 7, 9, .58), rgba(7, 7, 9, .78));
+  backdrop-filter: blur(2px);
+}
+.custom__soonCard {
+  width: 100%; max-width: 410px;
+  background: var(--ink); color: var(--bone);
+  border: 2.5px solid var(--acid);
+  box-shadow: 8px 8px 0 var(--crimson);
+  padding: clamp(1.35rem, 2.8vw, 1.9rem);
+  text-align: center;
+  display: grid; justify-items: center; gap: .9rem;
+}
+.custom__soonTag {
+  background: var(--acid); color: var(--ink);
+  padding: .28rem .65rem; font-size: .58rem; font-weight: 700;
+  letter-spacing: .14em;
+}
+.custom__soonTitle {
+  font-family: var(--disp);
+  font-size: clamp(2.15rem, 3.2vw, 2.85rem);
+  line-height: .9; letter-spacing: .015em;
+  color: var(--bone); margin: .15rem 0 0;
+  max-width: 100%;
+}
+.custom__soonCopy {
+  font-size: .88rem; line-height: 1.55; color: #ddd8ce; max-width: 34ch;
+}
+.custom__soonCopy strong { color: var(--acid); }
+.custom__soonCard .btn-acid {
+  width: 100%; justify-content: center;
+  box-shadow: 5px 5px 0 var(--bone);
+}
+.custom__soonCard .btn-acid:hover {
+  box-shadow: 8px 8px 0 var(--crimson);
+}
+.custom__soonHint { font-size: .58rem; color: var(--acid); opacity: .9; }
 .custom__formHead {
   display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
   background: var(--ink); color: var(--acid); padding: .55rem .85rem; font-size: .62rem; font-weight: 700;
