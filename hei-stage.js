@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-const STAGE_VER = "20261227m";
+const STAGE_VER = "20261227n";
 
 const PRESETS = {
   lima: {
