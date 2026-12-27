@@ -41,7 +41,10 @@
   const cursor = $("#cursor"), cursorLabel = $("#cursorLabel");
   if (!isTouch && cursor) {
     const ring = $(".cursor__ring", cursor);
-    let rx = mouse.x, ry = mouse.y;
+    let rx = mouse.x, ry = mouse.y, ready = false;
+    addEventListener("pointermove", () => {
+      if (!ready) { ready = true; cursor.classList.add("is-ready"); }
+    }, { once: true, passive: true });
     const loopCursor = () => {
       rx = lerp(rx, mouse.x, 0.22); ry = lerp(ry, mouse.y, 0.22);
       ring.style.left = rx + "px"; ring.style.top = ry + "px";
@@ -57,6 +60,21 @@
       const t = e.target.closest("[data-cursor]");
       if (t && !t.contains(e.relatedTarget)) cursor.classList.remove("is-hover");
     });
+  }
+
+  /* ---------------- Menú móvil ---------------- */
+  const navToggle = $("#navToggle");
+  const mobileNav = $("#mobileNav");
+  if (navToggle && mobileNav) {
+    const setNavOpen = (open) => {
+      mobileNav.classList.toggle("is-open", open);
+      mobileNav.setAttribute("aria-hidden", String(!open));
+      navToggle.setAttribute("aria-expanded", String(open));
+      navToggle.textContent = open ? "✕" : "Menú";
+    };
+    navToggle.addEventListener("click", () => setNavOpen(!mobileNav.classList.contains("is-open")));
+    $$("a", mobileNav).forEach((a) => a.addEventListener("click", () => setNavOpen(false)));
+    addEventListener("keydown", (e) => { if (e.key === "Escape") setNavOpen(false); });
   }
 
   /* ---------------- Scramble de texto en enlaces ---------------- */
@@ -75,10 +93,8 @@
     });
   });
 
-  const chars = $$(".hero__title .char");
-
   /* =========================================================
-     PORTADA A PANTALLA COMPLETA: EXPLOSIÓN VISIBLE → FIGURA 100VW×100VH
+     PORTADA A PANTALLA COMPLETA: EXPLOSIÓN VISIBLE → LOGO OFICIAL v3
      ========================================================= */
   const canvas = $("#bang");
   const ctx = canvas.getContext("2d");
@@ -107,13 +123,13 @@
     W = canvas.width = canvas.clientWidth * DPR;
     H = canvas.height = canvas.clientHeight * DPR;
     const isPortrait = W < H * 0.85;
-    // Caja horizontal amplia en el centro de la portada para el nombre/logo ACR✶TA
-    const logoW = Math.min(W * (isPortrait ? 0.94 : 0.88), H * 2.35);
-    const logoH = logoW / 3.0;
+    // Proporción exacta del lockup oficial horizontal (490 × 136)
+    const logoW = Math.min(W * (isPortrait ? 0.94 : 0.88), H * 2.55);
+    const logoH = logoW / (490 / 136);
     figRect.w = logoW;
     figRect.h = logoH;
     figRect.x = (W - logoW) * 0.5;
-    figRect.y = (H - logoH) * (isPortrait ? 0.34 : 0.43);
+    figRect.y = (H - logoH) * (isPortrait ? 0.36 : 0.43);
 
     bgStars = Array.from({ length: isTouch ? 140 : 280 }, () => ({
       x: Math.random() * W,
@@ -124,9 +140,9 @@
     }));
   }
 
-  // Genera un lienzo offscreen con el logo "ACR [Estrella] TA" y lo convierte en puntos de puntillismo
+  // Genera un lienzo offscreen con el Logo Oficial v3 (Isotipo Estrella-H + Wordmark Doble «A») en curvas Bézier puras
   function sampleLogoToDots() {
-    const sw = 960, sh = 320;
+    const sw = 1120, sh = 310;
     const c = document.createElement("canvas");
     c.width = sw; c.height = sh;
     const x = c.getContext("2d");
@@ -134,75 +150,81 @@
     x.fillStyle = "#ffffff";
     x.fillRect(0, 0, sw, sh);
 
-    const fontSize = 248;
-    x.font = `${fontSize}px "Anton", Impact, "Arial Black", sans-serif`;
-    x.textBaseline = "middle";
+    const scale = 2.12;
+    const ox = (sw - 490 * scale) * 0.5;
+    const oy = (sh - 136 * scale) * 0.5;
 
-    const wLeft = x.measureText("ACR").width;
-    const wRight = x.measureText("TA").width;
-    const starW = fontSize * 0.78;
-    const gap = fontSize * 0.05;
-    const totalW = wLeft + gap + starW + gap + wRight;
-    const startX = (sw - totalW) * 0.5;
-    const cy = sh * 0.52;
+    x.save();
+    x.translate(ox, oy);
+    x.scale(scale, scale);
 
-    // Letras ACR y TA en negro (canal R = 0, G = 0, B = 0)
-    x.fillStyle = "#000000";
-    x.fillText("ACR", startX, cy);
-    x.fillText("TA", startX + wLeft + gap + starW + gap, cy);
-
-    // Estrella de 8 puntas en lugar de la E, pintada en canal rojo puro (#ff0000) para distinguir sus partículas
-    const sx = startX + wLeft + gap + starW * 0.5;
-    const sy = cy - fontSize * 0.02;
-    const scale = (fontSize * 0.82) / 110;
-    const starPts = [
-      [44, 0], [53, 37], [76, 18], [59, 46],
-      [88, 55], [59, 64], [76, 92], [53, 73],
-      [44, 110], [35, 73], [12, 92], [29, 64],
-      [0, 55], [29, 46], [12, 18], [35, 37],
-    ];
+    // 1) Isotipo «Estrella-H» (canal rojo puro #ff0000 para distinguir sus partículas)
+    x.save();
+    x.translate(68, 68);
+    x.scale(0.95, 0.95);
+    x.save();
+    x.rotate((-36 * Math.PI) / 180);
     x.fillStyle = "#ff0000";
     x.beginPath();
-    starPts.forEach(([px, py], i) => {
-      const gx = sx + (px - 44) * scale;
-      const gy = sy + (py - 55) * scale;
-      if (i === 0) x.moveTo(gx, gy);
-      else x.lineTo(gx, gy);
-    });
-    x.closePath();
+    x.ellipse(0, 0, 50, 34, 0, 0, Math.PI * 2);
     x.fill();
+    x.restore();
 
-    // Hueco central de la estrella
+    x.save();
+    x.rotate((-24 * Math.PI) / 180);
     x.fillStyle = "#ffffff";
-    x.beginPath();
-    x.arc(sx, sy, 6.5 * scale, 0, Math.PI * 2);
-    x.fill();
+    x.fill(new Path2D("M -14.5,-56 Q -6.5,-12.6 0,-9.3 Q 6.5,-12.6 14.5,-56 C 18.1,-13.5 27.3,-4.2 58,0 C 27.3,4.2 18.1,13.5 14.5,56 Q 6.5,12.6 0,9.3 Q -6.5,12.6 -14.5,56 C -18.1,13.5 -27.3,4.2 -58,0 C -27.3,-4.2 -18.1,-13.5 -14.5,-56 Z"));
+    x.restore();
+    x.restore();
+
+    // 2) Wordmark Oficial «ACRETA» con Doble «A» estelar
+    const pathA = new Path2D("M 18.5,0 L 35.5,0 L 54,58 L 36.5,58 L 31,42.5 C 32.5,37.5 34.5,35.2 39.2,33.5 C 32.8,31.5 29.2,26.8 27,13.5 C 24.8,26.8 21.2,31.5 14.8,33.5 C 19.5,35.2 21.5,37.5 23,42.5 L 17.5,58 L 0,58 Z");
+    const pathC = new Path2D("M 47,20 L 34.2,20 C 32.6,12.8 28.8,9.8 23.8,9.8 C 16,9.8 12.2,16.2 12.2,29 C 12.2,41.8 16,48.2 23.8,48.2 C 28.8,48.2 32.6,45.2 34.2,38 L 47,38 C 44.8,51.5 36.4,59 23.6,59 C 9.1,59 0,47.8 0,29 C 0,10.2 9.1,-1 23.6,-1 C 36.4,-1 44.8,6.5 47,20 Z");
+    const pathR = new Path2D("M 0,0 L 25.5,0 C 38,0 45.2,6.8 45.2,17.6 C 45.2,25.8 40.8,31.8 33.2,34.2 L 47.2,58 L 33.4,58 L 21,35.4 L 12.2,35.4 L 12.2,58 L 0,58 Z M 12.2,10.4 L 12.2,25.2 L 24.2,25.2 C 30,25.2 33,22.4 33,17.8 C 33,13.2 30,10.4 24.2,10.4 Z");
+    const pathE = new Path2D("M 0,0 L 40.5,0 L 40.5,10.6 L 12.2,10.6 L 12.2,23.6 L 35.5,23.6 L 35.5,34 L 12.2,34 L 12.2,47.4 L 41,47.4 L 41,58 L 0,58 Z");
+    const pathT = new Path2D("M 0,0 L 44,0 L 44,10.8 L 28.2,10.8 L 28.2,58 L 15.8,58 L 15.8,10.8 L 0,10.8 Z");
+
+    x.save();
+    x.translate(142, 39);
+    x.scale(0.98, 0.98);
+    // Ambas «A» en canal azul (#0000ff) para destacar en ácido/carmesí
+    x.fillStyle = "#0000ff";
+    x.fill(pathA);
+    x.fillStyle = "#000000";
+    x.save(); x.translate(60, 0); x.fill(pathC); x.restore();
+    x.save(); x.translate(118, 0); x.fill(pathR, "evenodd"); x.restore();
+    x.save(); x.translate(176, 0); x.fill(pathE); x.restore();
+    x.save(); x.translate(225, 0); x.fill(pathT); x.restore();
+    x.save(); x.translate(271, 0); x.fillStyle = "#0000ff"; x.fill(pathA); x.restore();
+    x.restore();
+    x.restore();
 
     const data = x.getImageData(0, 0, sw, sh).data;
     const list = [];
-    const maxDots = isTouch ? 4800 : 8200;
+    const maxDots = isTouch ? 5200 : 8800;
     const step = 2;
 
     const isInk = (px, py) => {
       if (px < 0 || py < 0 || px >= sw || py >= sh) return false;
       const idx = (py * sw + px) * 4;
-      return data[idx + 1] < 128; // Tanto #000000 como #ff0000 tienen canal G = 0
+      return !(data[idx] > 230 && data[idx + 1] > 230 && data[idx + 2] > 230);
     };
 
     for (let py = 0; py < sh; py += step) {
       for (let px = 0; px < sw; px += step) {
         if (!isInk(px, py)) continue;
         const idx = (py * sw + px) * 4;
-        const isStar = data[idx] > 180 && data[idx + 1] < 80; // #ff0000
+        const isStar = data[idx] > 180 && data[idx + 1] < 80;
+        const isAccentA = data[idx + 2] > 180 && data[idx] < 80;
         const isEdge = !isInk(px - 3, py) || !isInk(px + 3, py) || !isInk(px, py - 3) || !isInk(px, py + 3);
-        // Mayor densidad en los bordes para que el nombre ACR✶TA se lea con total nitidez
-        const prob = isEdge ? 0.96 : 0.62;
+        const prob = isEdge ? 0.96 : 0.64;
         if (Math.random() < prob) {
           list.push({
-            u: (px + (Math.random() - 0.5) * 1.4) / sw,
-            v: (py + (Math.random() - 0.5) * 1.4) / sh,
-            s: isEdge ? 0.95 + Math.random() * 0.55 : 0.65 + Math.random() * 0.85,
+            u: (px + (Math.random() - 0.5) * 1.2) / sw,
+            v: (py + (Math.random() - 0.5) * 1.2) / sh,
+            s: isEdge ? 0.95 + Math.random() * 0.5 : 0.68 + Math.random() * 0.78,
             starGlyph: isStar,
+            accentA: isAccentA,
             edge: isEdge,
           });
         }
@@ -214,7 +236,7 @@
 
   function buildParticles(rawDots) {
     const cx = W * 0.5, cy = H * 0.5;
-    // 1) Puntos que forman el nombre/logo ACR✶TA en el centro
+    // 1) Puntos que forman el Logo Oficial ACRETA en el centro
     const figureParticles = rawDots.map((d, idx) => {
       const ang = Math.random() * Math.PI * 2;
       const rad = Math.pow(Math.random(), 1.8) * 36 * DPR;
@@ -225,14 +247,15 @@
         v: d.v,
         ambient: false,
         starGlyph: !!d.starGlyph,
+        accentA: !!d.accentA,
         edge: !!d.edge,
         s: d.s,
         x, y,
         px: x, py: y,
         vx: 0, vy: 0,
         orbitSpeed: (Math.random() - 0.5) * 0.025,
-        acid: d.starGlyph ? idx % 2 === 0 : idx % 16 === 0,
-        crimson: d.starGlyph ? idx % 2 === 1 : idx % 44 === 0,
+        acid: (d.starGlyph || d.accentA) ? idx % 3 !== 0 : idx % 16 === 0,
+        crimson: d.starGlyph ? idx % 3 === 0 : idx % 44 === 0,
       };
     });
 
@@ -245,7 +268,6 @@
       const sx = au * W, sy = av * H;
       const inLogoX = sx > figRect.x - 16 * DPR && sx < figRect.x + figRect.w + 16 * DPR;
       const inLogoY = sy > figRect.y - 16 * DPR && sy < figRect.y + figRect.h + 16 * DPR;
-      // Despejamos ligeramente el rectángulo del logo para que las letras respiren y se lean limpias
       if (inLogoX && inLogoY && Math.random() < 0.78) {
         av = Math.random() < 0.5 ? Math.random() * 0.25 : 0.72 + Math.random() * 0.28;
       }
@@ -258,6 +280,7 @@
         v: av,
         ambient: true,
         starGlyph: false,
+        accentA: false,
         phase: Math.random() * Math.PI * 2,
         s: 0.45 + Math.pow(Math.random(), 1.6) * 1.15,
         x, y,
@@ -308,12 +331,6 @@
       p.vx = Math.cos(a) * power;
       p.vy = Math.sin(a) * power;
     }
-
-    // Sacudida de las letras de ACR✶TA
-    chars.forEach((c) => {
-      c.style.transform = `translate(${(Math.random() - 0.5) * 28}px, ${(Math.random() - 0.5) * 28}px) rotate(${(Math.random() - 0.5) * 16}deg)`;
-      setTimeout(() => { c.style.transform = ""; }, 650);
-    });
   }
 
   let seqTimers = [];
@@ -337,7 +354,7 @@
 
     seqTimers.push(setTimeout(() => {
       if (introBar) introBar.style.width = "85%";
-      if (introT) introT.textContent = "ACRETANDO ACR✶TA…";
+      if (introT) introT.textContent = "ACRETANDO ACRETA…";
     }, tImplode + 1950));
 
     seqTimers.push(setTimeout(() => {
@@ -559,18 +576,20 @@
       const sz = Math.max(1.35 * DPR, p.s * (figRect.w / 620) * 0.78);
 
       if (onBone && speed < 6.5 * DPR && !nearCursor) {
-        // En el lienzo hueso: las letras ACR y TA se dibujan en tinta negra y la estrella central destaca en rojo/tinta
+        // Sobre el lienzo hueso: isotipo y palabra ACRETA en tinta negra con acento carmesí sutil en puntas estelares
         ctx.fillStyle = p.starGlyph ? (p.crimson ? "#ff2e4c" : "#070709") : "#070709";
         ctx.fillRect(p.x, p.y, sz, sz);
       } else {
-        // Durante la explosión, al dispersar con el cursor o en Modo Cosmos: estrella brillante con estela
-        const col = p.starGlyph
-          ? (p.acid ? "#d7ff3b" : "#ff2e4c")
-          : p.crimson
-            ? "#ff2e4c"
-            : p.acid
-              ? (onBone ? "#070709" : "#d7ff3b")
-              : (onBone ? "#ff2e4c" : "#ece8e0");
+        // Modo Cosmos o explosión: isotipo y Doble «A» en ácido (#d7ff3b), C·R·E·T en hueso (#ece8e0)
+        const col = !p.ambient && (p.starGlyph || p.accentA) && !nearCursor
+          ? "#d7ff3b"
+          : p.starGlyph
+            ? (p.acid ? "#d7ff3b" : "#ff2e4c")
+            : p.crimson
+              ? "#ff2e4c"
+              : p.acid
+                ? (onBone ? "#070709" : "#d7ff3b")
+                : (onBone ? "#ff2e4c" : "#ece8e0");
 
         if (speed > 2.2 * DPR) {
           ctx.strokeStyle = col;
@@ -636,8 +655,13 @@
   });
 
   const bag = $("#bag"), bagBody = $("#bagBody"), bagCount = $("#bagCount"), bagTotal = $("#bagTotal");
-  const claimBtn = $("#claimBtn"), toast = $("#toast");
+  const claimBtn = $("#claimBtn"), toast = $("#toast"), checkoutBtn = $("#checkoutBtn");
+  const bagShipBox = $("#bagShipBox"), bagCheckoutMsg = $("#bagCheckoutMsg");
   const cart = [];
+  let shippingCost = 3.90;
+  let shippingLabel = "Punto de recogida InPost (3–5 días)";
+
+  const formatEur = (v) => v.toFixed(2).replace(".", ",") + "€";
   const showToast = (msg) => {
     toast.textContent = msg; toast.classList.add("is-visible");
     clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.classList.remove("is-visible"), 2600);
@@ -647,25 +671,38 @@
 
   function renderBag() {
     bagCount.textContent = cart.length;
-    bagTotal.textContent = cart.reduce((a, c) => a + c.price, 0) + "€";
+    const subtotal = cart.reduce((a, c) => a + c.price, 0);
+    const total = cart.length ? subtotal + shippingCost : 0;
+    bagTotal.textContent = cart.length ? formatEur(total) : "0€";
+    if (bagShipBox) bagShipBox.hidden = !cart.length;
+    if (checkoutBtn) checkoutBtn.disabled = !cart.length;
+    if (!cart.length && bagCheckoutMsg) bagCheckoutMsg.hidden = true;
     if (!cart.length) {
       bagBody.innerHTML = `<p class="mono">Tu bolsa está vacía como el espacio profundo.</p>`;
-      $("span", claimBtn).textContent = "Reclamar pieza";
+      $("span", claimBtn).textContent = "Reclamar pieza · 135€";
       return;
     }
     bagBody.innerHTML = cart.map((c, i) => `
       <div class="bag__item">
-        <img src="${c.img}" alt="" />
-        <div><span class="mono">${c.ref}</span><h5>${c.name}</h5><span class="mono">Talla ${c.size} · ${c.price}€</span></div>
+        <img src="${c.img}" alt="${c.name}" />
+        <div><span class="mono">${c.ref}</span><h5>${c.name}</h5><span class="mono">Talla ${c.size} · ${c.price}€ (IVA inc.)</span></div>
         <button class="mono" data-rm="${i}" data-cursor="Quitar">✕</button>
       </div>`).join("");
   }
   renderBag();
 
+  $$('input[name="bagShip"]').forEach((r) => {
+    r.addEventListener("change", () => {
+      shippingCost = parseFloat(r.value) || 0;
+      shippingLabel = r.dataset.label || shippingLabel;
+      renderBag();
+    });
+  });
+
   claimBtn.addEventListener("click", () => {
     if (!cart.length) {
-      cart.push({ ref: "NOVA 001 · 1/1", name: "Enana Blanca", size: "S", price: 85, img: "assets/img/look-02.jpg" });
-      $("span", claimBtn).textContent = "En tu bolsa";
+      cart.push({ ref: "NOVA 001 · 1/1", name: "Enana Blanca", size: "S (50×69 cm)", price: 135, img: "assets/img/look-02.jpg" });
+      $("span", claimBtn).textContent = "En tu bolsa · 135€";
       renderBag();
       showToast("✶ Nova 001 atrapada en tu órbita");
     }
@@ -680,6 +717,27 @@
   $("#bagBtn").addEventListener("click", openBag);
   $("#bagClose").addEventListener("click", closeBag);
   bag.addEventListener("click", (e) => { if (e.target === bag) closeBag(); });
+
+  if (checkoutBtn && bagCheckoutMsg) {
+    checkoutBtn.addEventListener("click", () => {
+      if (!cart.length) return;
+      const subtotal = cart.reduce((a, c) => a + c.price, 0);
+      const totalStr = formatEur(subtotal + shippingCost);
+      const summary = `Hola ACRETA ✶ Quiero reclamar la ${cart[0].ref} (${cart[0].name}, Talla ${cart[0].size}) por ${cart[0].price}€ + envío ${shippingLabel} (${formatEur(shippingCost)}). Total: ${totalStr}.`;
+      bagCheckoutMsg.hidden = false;
+      bagCheckoutMsg.innerHTML = `
+        <p class="mono"><strong>RESERVA DIRECTA DE ATELIER (FASE 1 · BIZUM / 0% COMISIÓN)</strong></p>
+        <p class="bag__note">Heidy confirmará contigo las medidas en cm por DM o correo antes de formalizar el pago por Bizum e incluir tu Ticket Astronómico #001 firmado.</p>
+        <div class="bag__actions">
+          <button type="button" class="btn-acid bag__copy" id="copyOrderBtn"><span>Copiar mensaje pedido</span></button>
+          <a class="chip" href="mailto:hola@acreta.com?subject=${encodeURIComponent("Reserva NOVA 001 — Enana Blanca")}&body=${encodeURIComponent(summary)}">Enviar a hola@acreta.com →</a>
+        </div>`;
+      $("#copyOrderBtn")?.addEventListener("click", () => {
+        navigator.clipboard?.writeText(summary).catch(() => {});
+        showToast("✶ Mensaje copiado para Instagram DM / WhatsApp");
+      });
+    });
+  }
 
   /* ---------------- Rastro de imágenes en Avistamientos ---------------- */
   const sightings = $("#avistamientos"), trail = $("#trail");
@@ -721,13 +779,13 @@
      CONSTELACIONES + RUTA DE NOVAS (CADA DROP = EXPLOSIÓN DE NOVA)
      ========================================================= */
   const pieces = [
-    { n: "NOVA 001", name: "Enana Blanca", tech: "Puntillismo a mano · ~40.000 puntos", desc: "Camisa blanca recuperada e intervenida punto a punto. Primera ignición de la ruta Acreta: disponible ahora.", p: 100, x: 14, y: 32, born: true },
-    { n: "NOVA 002", name: "Nebulosa Índigo", tech: "Combinación textil · Sashiko + Denim", desc: "Chaqueta vaquera reconstruida con paneles de kimono antiguo y costuras vistas en hilo crudo.", p: 78, x: 29, y: 66 },
-    { n: "NOVA 003", name: "Cinturón de Orión", tech: "Bordado astronómico + Ilustración", desc: "Vaquero recto con las tres estrellas de Orión bordadas e intervenidas con tinta sobre la cadera.", p: 52, x: 45, y: 26 },
-    { n: "NOVA 004", name: "Marea Lunar", tech: "Upcycling de satén + Encaje", desc: "Vestido asimétrico que fusiona dos prendas olvidadas con trazos de constelación en la espalda.", p: 35, x: 58, y: 58 },
-    { n: "NOVA 005", name: "Horizonte de Sucesos", tech: "Puntillismo inverso · Tinta blanca", desc: "Sudadera negra intervenida con miles de puntos blancos. El negativo estelar de la Nova 001.", p: 64, x: 72, y: 24 },
-    { n: "NOVA 006", name: "Polvo Cósmico", tech: "Patchwork de 5 tejidos recuperados", desc: "Falda plisada de corte asiático construida con retales de cinco prendas con historia.", p: 22, x: 82, y: 74 },
-    { n: "NOVA 007", name: "Perihelio", tech: "Trazo orbital + Serigrafía manual", desc: "Camiseta de algodón pesado con cartas celestes y coordenadas dibujadas a mano.", p: 88, x: 91, y: 40 },
+    { n: "NOVA 001", name: "Enana Blanca", price: "135€ · Disponible", tech: "Puntillismo a mano · ~40.000 puntos", desc: "Camisa de algodón recuperada e intervenida punto a punto. Talla S (50×69 cm). Primera ignición de la ruta ACRETA.", p: 100, x: 14, y: 32, born: true },
+    { n: "NOVA 002", name: "Nebulosa Índigo", price: "250–320€ estim.", tech: "Combinación textil · Sashiko + Denim", desc: "Chaqueta vaquera reconstruida con paneles de kimono antiguo y costuras vistas en hilo neón y crudo.", p: 78, x: 29, y: 66 },
+    { n: "NOVA 003", name: "Cinturón de Orión", price: "180–220€ estim.", tech: "Bordado astronómico + Ilustración", desc: "Vaquero recuperado o blusa con trazos celestes intervenidos a mano. La prenda encontrada dicta el formato.", p: 52, x: 45, y: 26 },
+    { n: "NOVA 004", name: "Marea Lunar", price: "180–220€ estim.", tech: "Upcycling de satén + Encaje", desc: "Prenda asimétrica que fusiona dos textiles olvidados con líneas orbitales en la espalda.", p: 35, x: 58, y: 58 },
+    { n: "NOVA 005", name: "Horizonte de Sucesos", price: "125–145€ estim.", tech: "Puntillismo inverso · Tinta blanca", desc: "Prenda oscura recuperada e intervenida con miles de puntos blancos. El negativo estelar de la Nova 001.", p: 64, x: 72, y: 24 },
+    { n: "NOVA 006", name: "Polvo Cósmico", price: "55–75€ Cero Residuo", tech: "Corbatas y retales de taller", desc: "Línea Cero Residuo: corbatas vintage, pañuelos y totes creados con sobrantes de kimono y denim.", p: 22, x: 82, y: 74 },
+    { n: "NOVA 007", name: "Trae tu Prenda", price: "Desde 145€ · Bajo pedido", tech: "Custom Atelier · Tu propia talla", desc: "Envíanos una camisa o chaqueta tuya y la transformamos a mano en tu propia Nova numerada 1 de 1.", p: 88, x: 91, y: 40 },
   ];
 
   // Ruta secuencial principal (0->1->2->3->4->5->6) + líneas secundarias de constelación
@@ -806,7 +864,7 @@
     starBtns.forEach((b, i) => b.classList.toggle("is-active", i === activeNovaIdx));
     $$(".route-step", routeStepsEl).forEach((b, i) => b.classList.toggle("is-active", i === activeNovaIdx));
 
-    $("#cardN").textContent = `${pc.n} · RUTA 0${activeNovaIdx + 1}/0${pieces.length}`;
+    $("#cardN").textContent = `${pc.n} · ${pc.price || "1/1"}`;
     $("#cardBadge").textContent = pc.born ? "NOVA ACTIVA · 1/1" : `ACRECIÓN ${pc.p}%`;
     $("#cardBadge").style.background = pc.born ? "var(--acid)" : "var(--crimson)";
     $("#cardBadge").style.color = pc.born ? "var(--ink)" : "var(--bone)";
@@ -939,7 +997,8 @@
   }, { threshold: 0.5 });
   $$("[data-count]").forEach((el) => countIO.observe(el));
 
-  const DROP_DATE = new Date("2026-12-04T20:00:00+01:00");
+  const TARGET_DROP = new Date("2027-01-18T20:00:00+01:00");
+  const DROP_DATE = TARGET_DROP > new Date() ? TARGET_DROP : new Date(Date.now() + 14 * 864e5);
   const cdEls = { d: $('[data-cd="d"]'), h: $('[data-cd="h"]'), m: $('[data-cd="m"]'), s: $('[data-cd="s"]') };
   const tickCD = () => {
     let diff = Math.max(0, DROP_DATE - new Date());
@@ -956,10 +1015,74 @@
 
   $("#orbitForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    $("input", e.target).value = "";
-    $("#orbitMsg").textContent = "✶ Estás dentro de la órbita. Te avisaremos antes de la próxima Nova.";
-    showToast("✶ Bienvenida a la órbita");
+    const rgpd = $("#orbitRgpd");
+    if (rgpd && !rgpd.checked) {
+      $("#orbitMsg").textContent = "✶ Marca la casilla de privacidad para unirte a La Órbita.";
+      return;
+    }
+    $("input[type='email']", e.target).value = "";
+    if (rgpd) rgpd.checked = false;
+    $("#orbitMsg").textContent = "✶ Estás dentro de La Órbita. Recibirás el enlace VIP 24h antes de la próxima Nova.";
+    showToast("✶ Bienvenida a La Órbita (Acceso 24h VIP)");
   });
+
+  /* ---------------- Encargo Custom «Trae tu prenda a orbitar» ---------------- */
+  const customForm = $("#customForm");
+  const customResult = $("#customResult");
+  if (customForm && customResult) {
+    customForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const prenda = $("#customGarment").value;
+      const tecnica = $("#customTech").value;
+      const contacto = $("#customContact").value.trim();
+      const nota = $("#customIdea").value.trim();
+      const acepta = $("#customLegalCheck").checked;
+      if (!contacto || !acepta) return;
+      const brief = `Hola ACRETA ✶ Encargo Custom «Trae tu prenda a orbitar» | Prenda: ${prenda} | Técnica: ${tecnica} | Contacto: ${contacto}${nota ? " | Idea: " + nota : ""} (Desde 145€, 50% reserva al aprobar boceto).`;
+      customResult.hidden = false;
+      customResult.innerHTML = `
+        <p class="mono"><strong>SOLICITUD DE ÓRBITA CUSTOM GENERADA</strong></p>
+        <p>Envía este resumen por Instagram DM o correo para que Heidy revise tu prenda y prepare el boceto (reserva 50% por Bizum al aprobar):</p>
+        <div class="custom__resultActions">
+          <button type="button" class="btn-acid" id="customCopyBtn"><span>Copiar solicitud</span></button>
+          <a class="chip" href="mailto:hola@acreta.com?subject=${encodeURIComponent("Encargo Custom — Trae tu prenda a orbitar")}&body=${encodeURIComponent(brief)}">Enviar por correo →</a>
+        </div>`;
+      $("#customCopyBtn")?.addEventListener("click", () => {
+        navigator.clipboard?.writeText(brief).catch(() => {});
+        showToast("✶ Solicitud Custom copiada para DM / WhatsApp");
+      });
+    });
+  }
+
+  /* ---------------- Modal Legal, Cuidados y Envíos ---------------- */
+  const legalModal = $("#legalModal");
+  if (legalModal) {
+    const tabs = $$(".modal__tab", legalModal);
+    const panes = $$(".modal__pane", legalModal);
+    const switchTab = (tabName) => {
+      tabs.forEach((t) => t.classList.toggle("is-on", t.dataset.tab === tabName));
+      panes.forEach((p) => p.classList.toggle("is-on", p.dataset.pane === tabName));
+    };
+    const openModal = (tabName = "envios") => {
+      switchTab(tabName);
+      legalModal.classList.add("is-open");
+      legalModal.setAttribute("aria-hidden", "false");
+    };
+    const closeModal = () => {
+      legalModal.classList.remove("is-open");
+      legalModal.setAttribute("aria-hidden", "true");
+    };
+    $$("[data-open-modal]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openModal(btn.dataset.openModal);
+      });
+    });
+    tabs.forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.tab)));
+    $("#modalClose")?.addEventListener("click", closeModal);
+    legalModal.addEventListener("click", (e) => { if (e.target === legalModal) closeModal(); });
+    addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+  }
 
   /* ---------------- Bucle principal ---------------- */
   function loop(now) {
