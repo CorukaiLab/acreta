@@ -286,6 +286,11 @@
 
           <div class="controls">
             <div class="ctrl-row">
+              <span class="ctrl-label">Outfit</span>
+              <button type="button" class="cbtn is-active" data-outfit="base">Urbano Base</button>
+              <button type="button" class="cbtn" data-outfit="drop001">✶ Drop 001 «Enana Blanca»</button>
+            </div>
+            <div class="ctrl-row">
               <span class="ctrl-label">Encuadre</span>
               <button type="button" class="cbtn is-active" data-frame="bust">Busto (Reel)</button>
               <button type="button" class="cbtn" data-frame="full">Cuerpo Completo 360°</button>
@@ -456,72 +461,135 @@
     scanGroup.visible = false;
     heiGroup.add(scanGroup);
 
-    // Accesorios modulables (gafas Y2K)
+    // Accesorios y conjuntos modulables V3
     const glassesObjs = [];
+    const scanClones = [];
     let glassesOn = true;
+    let currentOutfit = "base";
+    let headGroup = null;
+    let eyelidsNode = null;
+    let glassesNode = null;
+    let outfitBaseNode = null;
+    let outfitDrop001Node = null;
 
-    // Cargar hei-runtime.glb
+    function triggerScan() {
+      scanActive = true;
+      scanProgress = 0;
+      scanClones.forEach((m) => { m.visible = true; });
+    }
+
+    function setOutfit(mode, withScan = true) {
+      currentOutfit = mode;
+      if (outfitBaseNode) outfitBaseNode.visible = (mode === "base");
+      if (outfitDrop001Node) outfitDrop001Node.visible = (mode === "drop001");
+      document.querySelectorAll("[data-outfit]").forEach((b) => b.classList.toggle("is-active", b.dataset.outfit === mode));
+      if (withScan) triggerScan();
+    }
+
+    // Cargar hei-runtime.glb (V3 modular)
     const gltfLoader = new GLTFLoader();
     gltfLoader.load(
-      "hei-studio/models/hei-runtime.glb",
+      "hei-studio/models/hei-runtime.glb?v=v3",
       (gltf) => {
         const model = gltf.scene;
+        headGroup = model.getObjectByName("Hei_Head_Group") || null;
+        eyelidsNode = model.getObjectByName("Hei_Eyelids") || null;
+        glassesNode = model.getObjectByName("Hei_Glasses") || null;
+        outfitBaseNode = model.getObjectByName("Outfit_Base") || model.getObjectByName("Hei_Upper_Base") || null;
+        outfitDrop001Node = model.getObjectByName("Outfit_Drop001") || model.getObjectByName("Hei_Drop001_Shirt") || null;
+        if (eyelidsNode) eyelidsNode.scale.set(1, 0.001, 1);
+
+        const sourceMeshes = [];
         let triCount = 0;
         model.traverse((obj) => {
           if (obj.isMesh) {
-            obj.castShadow = true;
-            obj.receiveShadow = true;
-            if (obj.geometry.index) triCount += obj.geometry.index.count / 3;
-            else triCount += obj.geometry.attributes.position.count / 3;
+            sourceMeshes.push(obj);
+          }
+        });
+        for (const obj of sourceMeshes) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.geometry.index) triCount += obj.geometry.index.count / 3;
+          else triCount += obj.geometry.attributes.position.count / 3;
 
-            const tag = ((obj.name || "") + " " + (obj.parent?.name || "")).toLowerCase();
-            const oldMat = obj.material;
-            if (tag.includes("glasseslenses") || tag.includes("lens")) {
-              obj.material = new THREE.MeshPhysicalMaterial({
-                color: 0x281719,
-                transparent: true,
-                opacity: 0.56,
-                roughness: 0.04,
-                metalness: 0.06,
-                clearcoat: 1.0,
-                clearcoatRoughness: 0.03,
-                ior: 1.52,
-                envMapIntensity: 1.8,
-                depthWrite: false,
-                side: THREE.DoubleSide,
-              });
-              obj.renderOrder = 4;
-              glassesObjs.push(obj);
-            } else if (tag.includes("glassesframe") || tag.includes("rim")) {
-              obj.material = new THREE.MeshStandardMaterial({
-                color: 0x16161b,
-                metalness: 0.94,
-                roughness: 0.14,
-                envMapIntensity: 1.6,
-              });
-              glassesObjs.push(obj);
-            } else if (tag.includes("earrings") || tag.includes("starpendant") || tag.includes("toroide") || tag.includes("heistar")) {
-              obj.material = new THREE.MeshStandardMaterial({
-                color: 0xe6e8ee,
-                metalness: 0.95,
-                roughness: 0.12,
-                envMapIntensity: 1.6,
-              });
-            } else if (oldMat) {
-              if (oldMat.map) oldMat.map.anisotropy = 8;
-              obj.material = new THREE.MeshPhysicalMaterial({
-                map: oldMat.map || null,
-                roughnessMap: oldMat.roughnessMap || null,
-                roughness: oldMat.roughnessMap ? 1.0 : 0.62,
-                metalness: 0.01,
-                sheen: 0.24,
-                sheenRoughness: 0.72,
-                sheenColor: new THREE.Color(0xffbfa8),
-                envMapIntensity: 0.85,
-              });
-            }
+          const oldMat = obj.material;
+          const matName = (oldMat?.name || "").toLowerCase();
+          const tag = ((obj.name || "") + " " + (obj.parent?.name || "")).toLowerCase();
 
-            // Clon wireframe + puntos para el Escáner Nova
+          if (matName.includes("glasseslens") || tag.includes("glasseslenses") || tag.includes("lens")) {
+            obj.material = new THREE.MeshPhysicalMaterial({
+              color: 0x281719,
+              transparent: true,
+              opacity: 0.56,
+              roughness: 0.04,
+              metalness: 0.06,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.03,
+              ior: 1.52,
+              envMapIntensity: 1.8,
+              depthWrite: false,
+              side: THREE.DoubleSide,
+            });
+            obj.renderOrder = 4;
+            glassesObjs.push(obj);
+          } else if (matName.includes("glassesframe") || tag.includes("glassesframe") || tag.includes("rim")) {
+            obj.material = new THREE.MeshStandardMaterial({
+              color: 0x16161b,
+              metalness: 0.94,
+              roughness: 0.14,
+              envMapIntensity: 1.6,
+            });
+            glassesObjs.push(obj);
+          } else if (
+            matName.includes("silver") ||
+            tag.includes("earrings") ||
+            tag.includes("necklace") ||
+            tag.includes("starpendant") ||
+            tag.includes("toroide") ||
+            tag.includes("heistar")
+          ) {
+            obj.material = new THREE.MeshStandardMaterial({
+              color: 0xe8eaef,
+              metalness: 0.95,
+              roughness: 0.11,
+              envMapIntensity: 1.7,
+            });
+          } else if (matName.includes("pearl")) {
+            obj.material = new THREE.MeshPhysicalMaterial({
+              color: 0xf6f3ee,
+              roughness: 0.22,
+              metalness: 0.04,
+              clearcoat: 0.72,
+              sheen: 0.2,
+              envMapIntensity: 1.1,
+            });
+          } else if (matName.includes("eyelid") || tag.includes("eyelids")) {
+            obj.material = new THREE.MeshPhysicalMaterial({
+              map: oldMat?.map || null,
+              color: oldMat?.map ? 0xffffff : 0xc88d73,
+              roughness: 0.58,
+              metalness: 0.01,
+              sheen: 0.24,
+              sheenRoughness: 0.72,
+              sheenColor: new THREE.Color(0xffbfa8),
+              envMapIntensity: 0.85,
+            });
+          } else if (oldMat) {
+            if (oldMat.map) oldMat.map.anisotropy = 8;
+            obj.material = new THREE.MeshPhysicalMaterial({
+              map: oldMat.map || null,
+              roughnessMap: oldMat.roughnessMap || null,
+              roughness: oldMat.roughnessMap ? 1.0 : 0.62,
+              metalness: 0.01,
+              sheen: 0.24,
+              sheenRoughness: 0.72,
+              sheenColor: new THREE.Color(0xffbfa8),
+              envMapIntensity: 0.85,
+            });
+          }
+
+          // Clon wireframe + puntos para el Escáner Nova
+          if (!matName.includes("eyelid") && !tag.includes("eyelids")) {
             const wireMat = new THREE.MeshBasicMaterial({
               color: 0xd7ff3b,
               wireframe: true,
@@ -530,10 +598,10 @@
               clippingPlanes: [clipBottom, clipTop],
             });
             const wireMesh = new THREE.Mesh(obj.geometry, wireMat);
-            wireMesh.position.copy(obj.position);
-            wireMesh.quaternion.copy(obj.quaternion);
-            wireMesh.scale.copy(obj.scale);
-            scanGroup.add(wireMesh);
+            wireMesh.visible = false;
+            wireMesh.renderOrder = 5;
+            obj.add(wireMesh);
+            scanClones.push(wireMesh);
 
             const ptsMat = new THREE.PointsMaterial({
               color: 0xff2e4c,
@@ -543,13 +611,14 @@
               clippingPlanes: [clipBottom, clipTop],
             });
             const ptsMesh = new THREE.Points(obj.geometry, ptsMat);
-            ptsMesh.position.copy(obj.position);
-            ptsMesh.quaternion.copy(obj.quaternion);
-            ptsMesh.scale.copy(obj.scale);
-            scanGroup.add(ptsMesh);
+            ptsMesh.visible = false;
+            ptsMesh.renderOrder = 5;
+            obj.add(ptsMesh);
+            scanClones.push(ptsMesh);
           }
-        });
+        }
         heiGroup.add(model);
+        setOutfit(currentOutfit, false);
         statTris.textContent = `${Math.round(triCount).toLocaleString("es-ES")} tris`;
         loaderBar.style.width = "100%";
         setTimeout(() => loaderEl.classList.add("is-done"), 250);
@@ -614,6 +683,9 @@
       pointer.ny = 0;
     });
 
+    document.querySelectorAll("[data-outfit]").forEach((btn) => {
+      btn.addEventListener("click", () => setOutfit(btn.dataset.outfit));
+    });
     document.querySelectorAll("[data-frame]").forEach((btn) => {
       btn.addEventListener("click", () => setFrameMode(btn.dataset.frame));
     });
@@ -629,15 +701,12 @@
       }
     });
 
-    document.getElementById("scanBtn").addEventListener("click", () => {
-      scanActive = true;
-      scanProgress = 0;
-      scanGroup.visible = true;
-    });
+    document.getElementById("scanBtn").addEventListener("click", () => triggerScan());
 
     document.getElementById("glassesBtn")?.addEventListener("click", (e) => {
       glassesOn = !glassesOn;
-      glassesObjs.forEach((o) => { o.visible = glassesOn; });
+      if (glassesNode) glassesNode.visible = glassesOn;
+      else glassesObjs.forEach((o) => { o.visible = glassesOn; });
       e.currentTarget.classList.toggle("is-active", glassesOn);
     });
 
@@ -694,18 +763,42 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
 
-      // Respiración idle suave
+      // Respiración idle suave y parpadeo natural
       heiGroup.position.y = Math.sin(t * 1.9) * 0.008;
+      if (eyelidsNode) {
+        const bc = t % 4.2;
+        let bScale = 0.001;
+        if (bc > 4.02) {
+          const p = (bc - 4.02) / 0.18;
+          bScale = Math.max(0.001, Math.sin(p * Math.PI));
+        }
+        eyelidsNode.scale.y = bScale;
+      }
 
       if (ctrlMode === "cursor") {
         // En Modo Reels 9:16 hace un paneo suave de mirada izq-der estilo Reel
         const nx = isReels ? Math.sin(t * 1.15) * 0.72 : pointer.nx;
         const ny = isReels ? Math.sin(t * 0.7) * 0.25 : pointer.ny;
-        const targetYaw = nx * 0.44;
-        const targetPitch = ny * 0.14;
-        heiGroup.rotation.y += (targetYaw - heiGroup.rotation.y) * 0.085;
-        heiGroup.rotation.x += (targetPitch - heiGroup.rotation.x) * 0.085;
+        if (headGroup) {
+          const headYaw = nx * 0.36;
+          const headPitch = ny * 0.16;
+          headGroup.rotation.y += (headYaw - headGroup.rotation.y) * 0.11;
+          headGroup.rotation.x += (headPitch - headGroup.rotation.x) * 0.11;
+          const bodyYaw = nx * 0.18;
+          const bodyPitch = ny * 0.05;
+          heiGroup.rotation.y += (bodyYaw - heiGroup.rotation.y) * 0.075;
+          heiGroup.rotation.x += (bodyPitch - heiGroup.rotation.x) * 0.075;
+        } else {
+          const targetYaw = nx * 0.44;
+          const targetPitch = ny * 0.14;
+          heiGroup.rotation.y += (targetYaw - heiGroup.rotation.y) * 0.085;
+          heiGroup.rotation.x += (targetPitch - heiGroup.rotation.x) * 0.085;
+        }
       } else {
+        if (headGroup) {
+          headGroup.rotation.y += (0 - headGroup.rotation.y) * 0.09;
+          headGroup.rotation.x += (0 - headGroup.rotation.x) * 0.09;
+        }
         heiGroup.rotation.x += (0 - heiGroup.rotation.x) * 0.08;
         if (autoSpin) {
           heiGroup.rotation.y += dt * 0.55;
@@ -733,7 +826,7 @@
         clipTop.constant = y + band;
         if (scanProgress >= 1) {
           scanActive = false;
-          scanGroup.visible = false;
+          scanClones.forEach((m) => { m.visible = false; });
         }
       }
 
