@@ -33,18 +33,21 @@
 
   // Fallback landmarks in case zones.json fails
   const DEFAULT_ZONES = {
-    eyeL: [0.456, 0.3926, 0.052, 0.036],
-    eyeR: [0.6093, 0.3945, 0.049, 0.035],
-    irisL: [0.46, 0.3936],
-    irisR: [0.6133, 0.3955],
-    irisRadius: 0.022,
-    nose: [0.542, 0.464, 0.046, 0.034],
-    mouth: [0.534, 0.532, 0.072, 0.028],
+    eyeL: [0.458, 0.3887, 0.0459, 0.0283],
+    eyeR: [0.6113, 0.3887, 0.0449, 0.0273],
+    irisL: [0.459, 0.3887],
+    irisR: [0.6094, 0.3887],
+    irisRadius: 0.0312,
+    irisRadiusL: 0.0317,
+    irisRadiusR: 0.0308,
+    nose: [0.548, 0.466, 0.048, 0.036],
+    mouth: [0.5381, 0.5293, 0.084, 0.0312],
+    kissMouth: [0.558, 0.530, 0.046, 0.026],
     earL: [0.312, 0.47, 0.048, 0.074],
     earR: [0.68, 0.515, 0.036, 0.055],
-    blushL: [0.415, 0.48],
-    blushR: [0.625, 0.472],
-    neckPivot: [0.488, 0.655],
+    blushL: [0.422, 0.484],
+    blushR: [0.635, 0.476],
+    neckPivot: [0.49, 0.655],
     faceBottomV: 0.65,
   };
 
@@ -121,14 +124,16 @@
     uniform vec4 uEyeR;
     uniform vec2 uIrisL;
     uniform vec2 uIrisR;
-    uniform float uIrisRad;
+    uniform float uIrisRadL;
+    uniform float uIrisRadR;
     uniform vec2 uGazeL;
     uniform vec2 uGazeR;
     uniform float uBlinkL;    // 0 = open, 1 = closed
     uniform float uBlinkR;
 
     // Kiss & blush
-    uniform vec4 uKissMouth;  // cx, cy, rx, ry
+    uniform vec4 uCleanMouth; // wide smile erase bounds
+    uniform vec4 uKissMouth;  // sculpted centered kiss lips cx, cy, rx, ry
     uniform float uKissAmt;
     uniform vec2 uBlushL;
     uniform vec2 uBlushR;
@@ -142,63 +147,90 @@
       vec4 base = texture2D(uSmile, uv);
       if (base.a < 0.01) return base;
       vec3 rgb = base.rgb;
+      vec3 auxS = texture2D(uHairA, uv).rgb; // R=hair, G=exact eye opening behind glasses, B=lens tint
 
-      // 1) Live Eyes & Blink (L & R)
-      for (int i = 0; i < 2; i++) {
-        vec4 e = (i == 0) ? uEyeL : uEyeR;
-        vec2 ic = (i == 0) ? uIrisL : uIrisR;
-        vec2 gz = (i == 0) ? uGazeL : uGazeR;
-        float blink = (i == 0) ? uBlinkL : uBlinkR;
+      // 1) Procedural Pixar Live Eyes & Curved Almond Eyelids (blends seamlessly to original render at rest!)
+      if (auxS.g > 0.015) {
+        float useR = step(0.535, uv.x);
+        vec4 e = mix(uEyeL, uEyeR, useR);
+        vec2 ic = mix(uIrisL, uIrisR, useR);
+        vec2 gz = mix(uGazeL, uGazeR, useR);
+        float blink = mix(uBlinkL, uBlinkR, useR);
+        float irad = mix(uIrisRadL, uIrisRadR, useR);
 
-        vec2 rel = (uv - e.xy) / e.zw;
-        float ed = length(rel);
-        if (ed < 1.15) {
-          float eyeMask = 1.0 - smoothstep(0.84, 1.08, ed);
+        float aliveEye = smoothstep(0.0022, 0.0085, length(gz) + blink * 0.06);
+        vec3 eyeRgb = rgb;
+        if (aliveEye > 0.005) {
           vec3 cleanRgb = texture2D(uClean, uv).rgb;
+          vec2 dIris = (uv - (ic + gz)) / vec2(irad * 0.96, irad * 0.98);
+          float rIris = length(dIris);
+          float irisMask = (1.0 - smoothstep(0.78, 1.02, rIris)) * smoothstep(0.05, 0.42, auxS.g);
 
-          // Sample shifted iris from uSmile
-          vec2 sampleUv = clamp(uv - gz, vec2(0.0), vec2(1.0));
-          float irisDist = length((sampleUv - ic) / vec2(uIrisRad, uIrisRad * 1.04));
-          float irisMask = 1.0 - smoothstep(0.76, 1.08, irisDist);
-          vec3 irisRgb = texture2D(uSmile, sampleUv).rgb;
-          vec3 eyeRgb = mix(cleanRgb, irisRgb, irisMask);
+          // Luminous chestnut-honey Pixar iris matching Hei + soft specular catchlights & plum-smoked lens tint
+          float limbal = smoothstep(0.72, 0.98, rIris);
+          float fibers = sin(atan(dIris.y, dIris.x) * 26.0) * 0.024 * (1.0 - limbal);
+          float lowerWarm = smoothstep(-0.20, 0.65, dIris.y) * (1.0 - limbal * 0.50);
+          vec3 irisCol = mix(vec3(0.32, 0.16, 0.095), vec3(0.46, 0.25, 0.13), lowerWarm) + vec3(fibers);
+          irisCol = mix(irisCol, vec3(0.14, 0.07, 0.045), limbal);
+          float pupil = 1.0 - smoothstep(0.34, 0.46, rIris);
+          irisCol = mix(irisCol, vec3(0.04, 0.022, 0.022), pupil);
 
-          // Upper eyelid slide-down + lash crease during blink/squint (tinted slightly behind translucent glasses glass)
-          float lidY = e.y - e.w + blink * (e.w * 2.02);
-          if (blink > 0.01 && uv.y < lidY) {
-            float t = clamp((lidY - uv.y) / max(0.001, lidY - (e.y - e.w * 1.25)), 0.0, 1.0);
-            vec2 lidSample = vec2(uv.x, clamp(e.y - e.w * (1.16 - t * 0.14), 0.0, 1.0));
-            vec3 lidRgb = texture2D(uSmile, lidSample).rgb * mix(1.0, 0.78, smoothstep(e.y - e.w * 0.35, e.y + e.w * 0.5, uv.y));
-            // Subtle lash line near bottom of upper lid
-            float lashBand = exp(-pow((uv.y - lidY) / (e.w * 0.16), 2.0));
-            lidRgb = mix(lidRgb, vec3(0.08, 0.05, 0.04), lashBand * 0.78);
-            eyeRgb = mix(eyeRgb, lidRgb, smoothstep(0.0, 0.18, blink));
+          float catchMain = exp(-dot(dIris - vec2(-0.26, -0.26), dIris - vec2(-0.26, -0.26)) / (0.14 * 0.14));
+          float catchFill = exp(-dot(dIris - vec2(0.22, 0.30), dIris - vec2(0.22, 0.30)) / (0.075 * 0.075));
+          irisCol += vec3(0.92, 0.94, 0.98) * (0.76 * catchMain + 0.22 * catchFill);
+
+          float lidAO = mix(0.78, 1.0, smoothstep(e.y - e.w * 0.85, e.y + e.w * 0.10, uv.y));
+          irisCol *= lidAO * mix(vec3(1.0), vec3(0.76, 0.69, 0.71), auxS.b);
+          vec3 dynRgb = mix(cleanRgb, irisCol, irisMask);
+
+          // Curved almond upper eyelid arch & warm orbital skin with soft cast shadow below lash
+          if (blink > 0.01) {
+            vec2 rel = (uv - e.xy) / e.zw;
+            float arch = e.w * (0.36 * rel.x * rel.x);
+            float topEdge = e.y - e.w * 1.04 + arch;
+            float botEdge = e.y + e.w * 0.98 - arch * 0.60;
+            float lidY = mix(topEdge, botEdge, blink);
+            // Soft downward shadow cast by upper lid onto sclera/iris
+            float dropShadow = exp(-pow(max(0.0, uv.y - lidY) / (e.w * 0.22), 2.0)) * step(lidY, uv.y) * smoothstep(0.04, 0.35, blink);
+            dynRgb *= (1.0 - 0.30 * dropShadow);
+            if (uv.y < lidY + 0.003) {
+              float vt = clamp((uv.y - (e.y - e.w)) / max(0.001, 2.0 * e.w), 0.0, 1.0);
+              vec3 lidCol = mix(vec3(0.75, 0.50, 0.40), vec3(0.64, 0.40, 0.32), vt);
+              lidCol *= mix(vec3(1.0), vec3(0.76, 0.69, 0.71), auxS.b);
+              float lashBand = exp(-pow((uv.y - lidY) / (e.w * 0.11), 2.0));
+              lidCol = mix(lidCol, vec3(0.15, 0.075, 0.065), lashBand * 0.64 * smoothstep(0.04, 0.25, blink));
+              float cover = smoothstep(-0.0025, 0.0025, lidY - uv.y) * smoothstep(0.0, 0.14, blink);
+              dynRgb = mix(dynRgb, lidCol, cover);
+            }
           }
-          rgb = mix(rgb, eyeRgb, eyeMask);
+          eyeRgb = mix(rgb, dynRgb, aliveEye);
         }
+        rgb = mix(rgb, eyeRgb, smoothstep(0.06, 0.46, auxS.g));
       }
 
-      // 2) Kiss mouth
+      // 2) Smooth Sculpted 3D Kiss Lips (centered at Cupid's bow, full corner erase via uCleanMouth)
       if (uKissAmt > 0.005) {
-        vec2 mRel = (uv - uKissMouth.xy) / vec2(uKissMouth.z * 1.25, uKissMouth.w * 1.35);
-        float cleanMask = 1.0 - smoothstep(0.65, 1.05, length(mRel));
+        vec2 mRel = (uv - uCleanMouth.xy) / vec2(uCleanMouth.z * 1.15, uCleanMouth.w * 1.24);
+        float cleanMask = 1.0 - smoothstep(0.62, 1.02, length(mRel));
         rgb = mix(rgb, texture2D(uClean, uv).rgb, cleanMask * uKissAmt);
 
-        // Small tilted pursed lips
-        vec2 d = uv - (uKissMouth.xy + vec2(0.0, 0.002));
-        float ca = cos(-0.08), sa = sin(-0.08);
+        vec2 d = uv - uKissMouth.xy;
+        float ca = cos(-0.05), sa = sin(-0.05);
         vec2 rd = vec2(d.x * ca - d.y * sa, d.x * sa + d.y * ca);
-        vec2 lipRel = rd / vec2(uKissMouth.z * 0.42, uKissMouth.w * 0.72);
-        float ld = length(lipRel);
-        if (ld < 1.25) {
-          float lipMask = 1.0 - smoothstep(0.72, 1.08, ld);
-          float vGrad = clamp(lipRel.y * 0.5 + 0.5, 0.0, 1.0);
-          vec3 lipCol = mix(vec3(0.929, 0.471, 0.451), vec3(0.722, 0.271, 0.278), vGrad);
-          // Specular highlight + crease
-          float hi = exp(-pow(lipRel.x * 1.9, 2.0) - pow((lipRel.y + 0.35) * 3.0, 2.0));
-          lipCol += vec3(0.22, 0.16, 0.15) * hi;
-          float crease = exp(-pow(lipRel.y * 7.5, 2.0)) * (1.0 - smoothstep(0.4, 0.85, abs(lipRel.x)));
-          lipCol *= (1.0 - 0.52 * crease);
+        vec2 lipRel = rd / vec2(uKissMouth.z * 0.86, uKissMouth.w * 0.92);
+        // Soft Cupid's bow upper lip + fuller plump lower lip
+        float cupid = (lipRel.y < 0.0) ? (0.18 * exp(-lipRel.x * lipRel.x * 9.0) - 0.10 * exp(-pow((abs(lipRel.x) - 0.42) * 3.5, 2.0))) : 0.0;
+        float ld = length(vec2(lipRel.x, lipRel.y + cupid));
+        if (ld < 1.32) {
+          float lipMask = 1.0 - smoothstep(0.82, 1.00, ld);
+          float vGrad = clamp(lipRel.y * 0.52 + 0.5, 0.0, 1.0);
+          vec3 lipCol = mix(vec3(0.84, 0.49, 0.44), vec3(0.64, 0.30, 0.29), vGrad);
+          float hi = exp(-pow(lipRel.x * 1.7, 2.0) - pow((lipRel.y - 0.34) * 3.0, 2.0));
+          lipCol += vec3(0.20, 0.14, 0.12) * hi;
+          float crease = exp(-pow(lipRel.y * 6.5, 2.0)) * (1.0 - smoothstep(0.32, 0.85, abs(lipRel.x)));
+          lipCol *= (1.0 - 0.44 * crease);
+          float shw = exp(-pow(lipRel.x * 1.4, 2.0) - pow((lipRel.y - 1.05) * 3.0, 2.0)) * 0.14;
+          rgb *= (1.0 - shw * uKissAmt);
           rgb = mix(rgb, lipCol, lipMask * uKissAmt);
         }
       }
@@ -212,28 +244,31 @@
       vec4 colA = (uIsSmileA > 0.5) ? applyAliveSmile(vUv) : texture2D(uTexA, vUv);
       vec4 colB = (uIsSmileB > 0.5) ? applyAliveSmile(vUv) : texture2D(uTexB, vUv);
 
-      // Blend cleanly
       float a = mix(colA.a, colB.a, uMix);
       if (a < 0.01) discard;
       vec3 rgb = mix(colA.rgb, colB.rgb, uMix);
 
       // Cheek blush (kiss or pulled)
       if (uBlushAmt > 0.005) {
-        float bL = exp(-dot(vUv - uBlushL, vUv - uBlushL) / (0.042 * 0.042));
-        float bR = exp(-dot(vUv - uBlushR, vUv - uBlushR) / (0.042 * 0.042));
-        float bMask = clamp((bL + bR) * 0.34 * uBlushAmt, 0.0, 0.55);
-        rgb = mix(rgb, vec3(1.0, 0.40, 0.44), bMask);
+        float bL = exp(-dot(vUv - uBlushL, vUv - uBlushL) / (0.044 * 0.044));
+        float bR = exp(-dot(vUv - uBlushR, vUv - uBlushR) / (0.044 * 0.044));
+        float bMask = clamp((bL + bR) * 0.30 * uBlushAmt, 0.0, 0.50);
+        rgb = mix(rgb, vec3(1.0, 0.42, 0.45), bMask);
       }
 
-      // Interactive hair dye using per-expression hair mask
+      // Natural strand-preserving hair dye (Channel R of *-hair.png)
       if (uDyeAmt > 0.005) {
         float hA = texture2D(uHairA, vUv).r;
         float hB = texture2D(uHairB, vUv).r;
         float hm = mix(hA, hB, uMix);
         if (hm > 0.02) {
           float lum = dot(rgb, vec3(0.299, 0.587, 0.114));
-          vec3 dyed = uDyeColor * (0.16 + 2.2 * lum) + vec3(pow(lum, 3.0) * 0.9);
-          rgb = mix(rgb, clamp(dyed, 0.0, 1.0), clamp(hm * uDyeAmt, 0.0, 1.0));
+          vec3 deepCol = uDyeColor * 0.28;
+          vec3 midCol = uDyeColor * 1.12;
+          vec3 hiCol = mix(uDyeColor, vec3(1.0), 0.55);
+          vec3 dyed = mix(deepCol, midCol, smoothstep(0.05, 0.45, lum));
+          dyed = mix(dyed, hiCol, smoothstep(0.48, 0.85, lum) * 0.65);
+          rgb = mix(rgb, clamp(dyed, 0.0, 1.0), clamp(hm * uDyeAmt * 0.92, 0.0, 0.94));
         }
       }
 
@@ -304,11 +339,13 @@
       uEyeR: gl.getUniformLocation(prog, "uEyeR"),
       uIrisL: gl.getUniformLocation(prog, "uIrisL"),
       uIrisR: gl.getUniformLocation(prog, "uIrisR"),
-      uIrisRad: gl.getUniformLocation(prog, "uIrisRad"),
+      uIrisRadL: gl.getUniformLocation(prog, "uIrisRadL"),
+      uIrisRadR: gl.getUniformLocation(prog, "uIrisRadR"),
       uGazeL: gl.getUniformLocation(prog, "uGazeL"),
       uGazeR: gl.getUniformLocation(prog, "uGazeR"),
       uBlinkL: gl.getUniformLocation(prog, "uBlinkL"),
       uBlinkR: gl.getUniformLocation(prog, "uBlinkR"),
+      uCleanMouth: gl.getUniformLocation(prog, "uCleanMouth"),
       uKissMouth: gl.getUniformLocation(prog, "uKissMouth"),
       uKissAmt: gl.getUniformLocation(prog, "uKissAmt"),
       uBlushL: gl.getUniformLocation(prog, "uBlushL"),
@@ -420,11 +457,12 @@
       });
     }
 
+    const PACK_VER = "20261227j";
     async function loadOutfitPack(outfitName) {
       const dir = `${assetRoot}/${outfitName}`;
       const names = [...EXPRESSIONS, ...EXPRESSIONS.map((e) => `${e}-hair`), "clean"];
       const entries = await Promise.all(
-        names.map(async (name) => [name, await loadImage(`${dir}/${name}.png`)])
+        names.map(async (name) => [name, await loadImage(`${dir}/${name}.png?v=${PACK_VER}`)])
       );
       const map = Object.fromEntries(entries);
       const textures = {};
@@ -448,7 +486,7 @@
 
     async function bootstrap() {
       try {
-        const zRes = await fetch(`${assetRoot}/zones.json`);
+        const zRes = await fetch(`${assetRoot}/zones.json?v=${PACK_VER}`);
         if (zRes.ok) {
           const zJson = await zRes.json();
           zones = { ...DEFAULT_ZONES, ...zJson };
@@ -632,6 +670,8 @@
     let prevCurU = 0.5, prevCurV = 0.5, prevCurTime = 0;
 
     // Eyes, blinks, idle routines
+    let kissSmooth = 0;
+    let blushSmooth = 0;
     let gazeX = 0, gazeY = 0;
     let nextBlinkAt = performance.now() + 2000;
     let blinkState = null; // { start, doubleDone }
@@ -1053,9 +1093,12 @@
         }
       }
 
-      // Kiss squint target
+      // Smooth kiss & blush slew (~140ms)
       const targetKiss = kissActive ? 1 : 0;
-      const kissSmooth = kissActive ? 1 : 0; // instant smooth via shader or slight slew
+      const kissRate = 1 - Math.exp(-16 * frameDt);
+      kissSmooth += (targetKiss - kissSmooth) * kissRate;
+      const targetBlush = wantedExpr === "pulled" ? 1.45 : (kissActive ? 1.0 : 0.0);
+      blushSmooth += (targetBlush - blushSmooth) * kissRate;
 
       // Blink timer (only while smile fully shown)
       const smileFull = texA === "smile" && texB === "smile";
@@ -1078,21 +1121,23 @@
         }
       }
 
-      const blinkL = clamp(Math.max(blinkAmt, dozeHeavy, kissActive ? 0.45 : 0, winkLeft), 0, 1);
-      const blinkR = clamp(Math.max(blinkAmt, dozeHeavy, kissActive ? 0.45 : 0, winkRight), 0, 1);
-      const squashL = Math.pow(blinkL, 1.6) * 0.012;
-      const squashR = Math.pow(blinkR, 1.6) * 0.012;
+      const blinkL = clamp(Math.max(blinkAmt, dozeHeavy, kissSmooth * 0.42, winkLeft), 0, 1);
+      const blinkR = clamp(Math.max(blinkAmt, dozeHeavy, kissSmooth * 0.42, winkRight), 0, 1);
+      const squashL = Math.pow(blinkL, 1.6) * 0.008;
+      const squashR = Math.pow(blinkR, 1.6) * 0.008;
 
-      // Gaze calculation
+      // Gaze calculation anchored at exact eye center (0.535, 0.389)
       let wantGX = 0, wantGY = 0;
       if (idleHasGaze) {
         wantGX = idleGazeX;
         wantGY = idleGazeY;
       } else if (now - lastCursorMove < 5000) {
-        const dx = cursorU - 0.52;
-        const dy = (cursorV - 0.40) * 1.15;
+        const eyeMidX = (zones.eyeL[0] + zones.eyeR[0]) * 0.5;
+        const eyeMidY = (zones.eyeL[1] + zones.eyeR[1]) * 0.5;
+        const dx = cursorU - eyeMidX;
+        const dy = (cursorV - eyeMidY) * 1.25;
         const d = Math.hypot(dx, dy);
-        const sTravel = d > 1e-5 ? d / (d + 0.12) : 0;
+        const sTravel = d > 1e-5 ? d / (d + 0.11) : 0;
         wantGX = d > 1e-5 ? (dx / d) * sTravel : 0;
         wantGY = d > 1e-5 ? (dy / d) * sTravel : 0;
       }
@@ -1100,17 +1145,20 @@
       gazeX += (wantGX - gazeX) * gazeRate;
       gazeY += (wantGY - gazeY) * gazeRate;
 
-      const maxTravelL_X = Math.max(0.004, zones.eyeL[2] - zones.irisRadius * 0.95);
-      const maxTravelL_Y = Math.max(0.003, (zones.eyeL[3] - zones.irisRadius * 0.85) * 0.9);
-      const maxTravelR_X = Math.max(0.004, zones.eyeR[2] - zones.irisRadius * 0.95);
-      const maxTravelR_Y = Math.max(0.003, (zones.eyeR[3] - zones.irisRadius * 0.85) * 0.9);
+      const rL = zones.irisRadiusL || zones.irisRadius;
+      const rR = zones.irisRadiusR || zones.irisRadius;
+      const maxTravelL_X = Math.max(0.006, zones.eyeL[2] - rL * 0.56);
+      const maxTravelL_Y = Math.max(0.003, zones.eyeL[3] * 0.32);
+      const maxTravelR_X = Math.max(0.006, zones.eyeR[2] - rR * 0.56);
+      const maxTravelR_Y = Math.max(0.003, zones.eyeR[3] * 0.32);
 
       // Update output vertex positions (wave + neck + breathing + kiss gather + blink squash + shading)
       const breathY = Math.sin(now / 900) * 0.002;
       const pxNeck = zones.neckPivot[0];
       const pyNeck = zones.neckPivot[1];
-      const kmX = zones.mouth[0], kmY = zones.mouth[1];
-      const kissPull = kissActive ? 1.0 : 0.0;
+      const kmAnchor = zones.kissMouth || zones.mouth;
+      const kmX = kmAnchor[0], kmY = kmAnchor[1];
+      const kissPull = kissSmooth;
 
       for (let j = 0; j < S; j++) {
         const jU = j > 0 ? j - 1 : 0;
@@ -1139,8 +1187,8 @@
             const mx = restX[k] - kmX;
             const my = restY[k] - kmY;
             const mw = Math.exp(-(mx * mx + my * my) / (0.068 * 0.068));
-            x -= mx * 0.42 * mw * kissPull;
-            y = y - my * 0.65 * mw * kissPull + 0.004 * mw * kissPull;
+            x -= mx * 0.24 * mw * kissPull;
+            y = y - my * 0.38 * mw * kissPull + 0.004 * mw * kissPull;
           }
 
           // Blink / wink skin squash toward lower lash line
@@ -1214,17 +1262,19 @@
       gl.uniform4fv(loc.uEyeR, zones.eyeR);
       gl.uniform2fv(loc.uIrisL, zones.irisL);
       gl.uniform2fv(loc.uIrisR, zones.irisR);
-      gl.uniform1f(loc.uIrisRad, zones.irisRadius);
+      gl.uniform1f(loc.uIrisRadL, rL);
+      gl.uniform1f(loc.uIrisRadR, rR);
       gl.uniform2f(loc.uGazeL, gazeX * maxTravelL_X, gazeY * maxTravelL_Y);
       gl.uniform2f(loc.uGazeR, gazeX * maxTravelR_X, gazeY * maxTravelR_Y);
       gl.uniform1f(loc.uBlinkL, blinkL);
       gl.uniform1f(loc.uBlinkR, blinkR);
 
-      gl.uniform4fv(loc.uKissMouth, zones.mouth);
-      gl.uniform1f(loc.uKissAmt, kissPull);
+      gl.uniform4fv(loc.uCleanMouth, zones.mouth);
+      gl.uniform4fv(loc.uKissMouth, zones.kissMouth || zones.mouth);
+      gl.uniform1f(loc.uKissAmt, kissSmooth);
       gl.uniform2fv(loc.uBlushL, zones.blushL);
       gl.uniform2fv(loc.uBlushR, zones.blushR);
-      gl.uniform1f(loc.uBlushAmt, wantedExpr === "pulled" ? 1.45 : kissPull);
+      gl.uniform1f(loc.uBlushAmt, blushSmooth);
 
       const ds = dyeT * dyeT * (3 - 2 * dyeT);
       gl.uniform3f(
