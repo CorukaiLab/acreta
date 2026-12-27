@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-const STAGE_VER = "20261227n";
+const STAGE_VER = "20261227o";
 
 const PRESETS = {
   lima: {
@@ -301,12 +301,12 @@ const FRAG_PARTICLES = /* glsl */ `
   }
 `;
 
-// Studio look (1.25x scaled to match Drop 001 height) outer silhouette wind wisps
+// Studio look outer silhouette wind wisps (strictly outer bun crown & outer hanging curls)
 const HAIR_GUIDES = [
-  [3, 0.285, 0.385, 0.260, 0.445, 0.272, 0.510, 0.252, 0.562],
-  [3, 0.728, 0.378, 0.752, 0.438, 0.742, 0.502, 0.764, 0.556],
-  [3, 0.365, 0.118, 0.338, 0.092, 0.315, 0.108, 0.295, 0.142],
-  [3, 0.618, 0.112, 0.648, 0.090, 0.674, 0.110, 0.694, 0.145],
+  [3, 0.345, 0.475, 0.325, 0.525, 0.335, 0.575, 0.318, 0.618],
+  [3, 0.688, 0.468, 0.708, 0.518, 0.698, 0.568, 0.716, 0.612],
+  [3, 0.405, 0.275, 0.382, 0.252, 0.362, 0.265, 0.345, 0.292],
+  [3, 0.585, 0.272, 0.612, 0.252, 0.634, 0.268, 0.652, 0.298],
 ];
 
 function buildHairGeometry() {
