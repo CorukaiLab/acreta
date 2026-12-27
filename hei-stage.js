@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-const STAGE_VER = "20261227l";
+const STAGE_VER = "20261227m";
 
 const PRESETS = {
   lima: {
@@ -616,7 +616,7 @@ export function initHeiStage({
     uniforms.uMorph.value = 0;
     uniforms.uScanActive.value = 0;
     currentLook = name;
-    hairMesh.visible = !prefersReducedMotion && name === "studio";
+    hairMesh.visible = false; // both 1:1 medium-shot looks animate native painted curls via elev.g
   }
 
   // Interaction listeners (additive pointer effects, never hijacking touch vertical scroll)
