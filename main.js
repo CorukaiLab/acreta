@@ -1,8 +1,7 @@
 /* =========================================================
-   ACRETA — PROTOTIPO 02: COSMOS LOCO
-   1) Explosión inicial visible y pausada → Imagen de puntos a PANTALLA COMPLETA
-   2) Glifo E-Estrella interactivo
-   3) Constelaciones + Ruta donde cada Drop es una Explosión de Nova
+   ACRETA — ATELIER CIRCULAR 1 DE 1
+   1) Ignición de Nova → Logo ACRETA en puntillismo
+   2) Drop 001 + Bolsa + Ruta de Novas + Modales y Cookies
    ========================================================= */
 (() => {
   "use strict";
@@ -27,7 +26,10 @@
       scrollVel = velocity;
       if (window.ScrollTrigger) window.ScrollTrigger.update();
     });
-    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+    const raf = (t) => {
+      if (!document.hidden) lenis.raf(t);
+      requestAnimationFrame(raf);
+    };
     requestAnimationFrame(raf);
   }
   if (!prefersReduced && typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
@@ -60,16 +62,18 @@
 
   /* ---------------- Cursor ácido ---------------- */
   const cursor = $("#cursor"), cursorLabel = $("#cursorLabel");
-  if (!isTouch && cursor) {
+  if (!isTouch && !prefersReduced && cursor) {
     const ring = $(".cursor__ring", cursor);
     let rx = mouse.x, ry = mouse.y, ready = false;
     addEventListener("pointermove", () => {
       if (!ready) { ready = true; cursor.classList.add("is-ready"); }
     }, { once: true, passive: true });
     const loopCursor = () => {
-      rx = lerp(rx, mouse.x, 0.22); ry = lerp(ry, mouse.y, 0.22);
-      ring.style.left = rx + "px"; ring.style.top = ry + "px";
-      cursorLabel.style.left = rx + "px"; cursorLabel.style.top = ry + "px";
+      if (!document.hidden) {
+        rx = lerp(rx, mouse.x, 0.22); ry = lerp(ry, mouse.y, 0.22);
+        ring.style.left = rx + "px"; ring.style.top = ry + "px";
+        cursorLabel.style.left = rx + "px"; cursorLabel.style.top = ry + "px";
+      }
       requestAnimationFrame(loopCursor);
     };
     loopCursor();
@@ -314,7 +318,7 @@
     }
 
     dots = figureParticles.concat(ambientParticles);
-    heroCountEl.textContent = `${dots.length.toLocaleString("es-ES")} estrellas`;
+    if (heroCountEl) heroCountEl.textContent = `${dots.length.toLocaleString("es-ES")} estrellas`;
   }
 
   // Detona una explosión visible y pausada desde (ox, oy)
@@ -324,9 +328,11 @@
     irisRadius = 0;
     if (heroStatusEl) heroStatusEl.textContent = "Fase: Explosión de Nova en curso…";
 
-    // Destello de supernova + ondas expansivas escalonadas
-    flashEl.classList.add("is-bang");
-    setTimeout(() => flashEl.classList.remove("is-bang"), 180);
+    // Destello de supernova (respetando prefers-reduced-motion) + ondas expansivas escalonadas
+    if (!prefersReduced && flashEl) {
+      flashEl.classList.add("is-bang");
+      setTimeout(() => flashEl.classList.remove("is-bang"), 180);
+    }
 
     const maxD = Math.hypot(W, H) * 0.95;
     shockwaves.push({ x: ox, y: oy, r: 6 * DPR, maxR: maxD, speed: 0.045, alpha: 1, color: "#d7ff3b", w: 3.5 });
@@ -440,11 +446,11 @@
     triggerExplosion((e.clientX - r.left) * DPR, (e.clientY - r.top) * DPR, false);
   });
 
-  boomBtn.addEventListener("click", () => startSequence(false));
-  modeBtn.addEventListener("click", () => {
+  boomBtn?.addEventListener("click", () => startSequence(false));
+  modeBtn?.addEventListener("click", () => {
     cosmosOnly = !cosmosOnly;
     modeBtn.classList.toggle("is-on", cosmosOnly);
-    modeBtn.textContent = cosmosOnly ? "Fondo: Cosmos oscuro" : "Fondo: Lienzo / Cosmos";
+    modeBtn.textContent = cosmosOnly ? "Fondo: Cosmos oscuro" : "Fondo: Lienzo claro";
   });
 
   function drawHero(now) {
@@ -660,6 +666,7 @@
   /* ---------------- Coordenadas astronómicas vivas ---------------- */
   const coordRA = $("#coordRA"), coordDEC = $("#coordDEC");
   function updateCoords() {
+    if (!coordRA || !coordDEC) return;
     const ra = (mouse.sx / innerWidth) * 24;
     const h = Math.floor(ra), m = Math.floor((ra - h) * 60);
     const dec = Math.round((0.5 - mouse.sy / innerHeight) * 180);
@@ -671,6 +678,7 @@
   const skewEls = $$(".skew");
   let curSkew = 0;
   function updateSkew() {
+    if (prefersReduced) return;
     const target = clamp(scrollVel * 0.18, -5.5, 5.5);
     curSkew = lerp(curSkew, target, 0.12);
     scrollVel *= 0.9;
@@ -684,7 +692,11 @@
     b.addEventListener("click", () => {
       $$("#thumbs button").forEach((x) => x.classList.remove("is-active"));
       b.classList.add("is-active");
-      glitchImgs.forEach((im) => (im.src = b.dataset.src));
+      const thumbImg = $("img", b);
+      glitchImgs.forEach((im, idx) => {
+        im.src = b.dataset.src;
+        if (idx === 0 && thumbImg?.alt) im.alt = thumbImg.alt;
+      });
     });
   });
 
@@ -695,7 +707,7 @@
   let shippingCost = 3.90;
   let shippingLabel = "Punto de recogida InPost (3–5 días)";
 
-  const formatEur = (v) => v.toFixed(2).replace(".", ",") + "€";
+  const formatEur = (v) => v.toFixed(2).replace(".", ",") + " €";
   const showToast = (msg) => {
     toast.textContent = msg; toast.classList.add("is-visible");
     clearTimeout(showToast.t); showToast.t = setTimeout(() => toast.classList.remove("is-visible"), 2600);
@@ -706,21 +718,22 @@
   function renderBag() {
     bagCount.textContent = cart.length;
     const subtotal = cart.reduce((a, c) => a + c.price, 0);
-    const total = cart.length ? subtotal + shippingCost : 0;
-    bagTotal.textContent = cart.length ? formatEur(total) : "0€";
+    const effectiveShip = subtotal >= 250 ? 0 : shippingCost;
+    const total = cart.length ? subtotal + effectiveShip : 0;
+    bagTotal.textContent = cart.length ? formatEur(total) : "0 €";
     if (bagShipBox) bagShipBox.hidden = !cart.length;
     if (checkoutBtn) checkoutBtn.disabled = !cart.length;
     if (!cart.length && bagCheckoutMsg) bagCheckoutMsg.hidden = true;
     if (!cart.length) {
       bagBody.innerHTML = `<p class="mono">Tu bolsa está vacía como el espacio profundo.</p>`;
-      $("span", claimBtn).textContent = "Reclamar pieza · 135€";
+      $("span", claimBtn).textContent = "Reclamar pieza · 135 €";
       return;
     }
     bagBody.innerHTML = cart.map((c, i) => `
       <div class="bag__item">
         <img src="${c.img}" alt="${c.name}" />
-        <div><span class="mono">${c.ref}</span><h5>${c.name}</h5><span class="mono">Talla ${c.size} · ${c.price}€ (IVA inc.)</span></div>
-        <button class="mono" data-rm="${i}" data-cursor="Quitar">✕</button>
+        <div><span class="mono">${c.ref}</span><h3>${c.name}</h3><span class="mono">Talla ${c.size} · ${c.price} € (IVA inc.)</span></div>
+        <button type="button" class="mono" data-rm="${i}" data-cursor="Quitar" aria-label="Quitar ${c.name} de la bolsa">✕</button>
       </div>`).join("");
   }
   renderBag();
@@ -736,7 +749,7 @@
   claimBtn.addEventListener("click", () => {
     if (!cart.length) {
       cart.push({ ref: "NOVA 001 · 1/1", name: "Enana Blanca", size: "S (50×69 cm)", price: 135, img: "assets/img/look-02.jpg" });
-      $("span", claimBtn).textContent = "En tu bolsa · 135€";
+      $("span", claimBtn).textContent = "En tu bolsa · 135 €";
       renderBag();
       showToast("✶ Nova 001 atrapada en tu órbita");
     }
@@ -751,13 +764,16 @@
   $("#bagBtn").addEventListener("click", openBag);
   $("#bagClose").addEventListener("click", closeBag);
   bag.addEventListener("click", (e) => { if (e.target === bag) closeBag(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && bag.classList.contains("is-open")) closeBag(); });
 
   if (checkoutBtn && bagCheckoutMsg) {
     checkoutBtn.addEventListener("click", () => {
       if (!cart.length) return;
       const subtotal = cart.reduce((a, c) => a + c.price, 0);
-      const totalStr = formatEur(subtotal + shippingCost);
-      const summary = `Hola ACRETA ✶ Quiero reclamar la ${cart[0].ref} (${cart[0].name}, Talla ${cart[0].size}) por ${cart[0].price}€ + envío ${shippingLabel} (${formatEur(shippingCost)}). Total: ${totalStr}.`;
+      const effectiveShip = subtotal >= 250 ? 0 : shippingCost;
+      const shipTxt = effectiveShip === 0 && subtotal >= 250 ? "Envío gratuito (≥ 250 €)" : `${shippingLabel} (${formatEur(effectiveShip)})`;
+      const totalStr = formatEur(subtotal + effectiveShip);
+      const summary = `Hola ACRETA ✶ Quiero reclamar la ${cart[0].ref} (${cart[0].name}, Talla ${cart[0].size}) por ${cart[0].price} € + ${shipTxt}. Total: ${totalStr}.`;
       bagCheckoutMsg.hidden = false;
       bagCheckoutMsg.innerHTML = `
         <p class="mono"><strong>RESERVA DIRECTA DE ATELIER (FASE 1 · BIZUM / 0% COMISIÓN)</strong></p>
@@ -813,13 +829,13 @@
      CONSTELACIONES + RUTA DE NOVAS (CADA DROP = EXPLOSIÓN DE NOVA)
      ========================================================= */
   const pieces = [
-    { n: "NOVA 001", name: "Enana Blanca", price: "135€ · Disponible", tech: "Puntillismo a mano · ~40.000 puntos", desc: "Camisa de algodón recuperada e intervenida punto a punto. Talla S (50×69 cm). Primera ignición de la ruta ACRETA.", p: 100, x: 14, y: 32, born: true },
-    { n: "NOVA 002", name: "Nebulosa Índigo", price: "250–320€ estim.", tech: "Combinación textil · Sashiko + Denim", desc: "Chaqueta vaquera reconstruida con paneles de kimono antiguo y costuras vistas en hilo neón y crudo.", p: 78, x: 29, y: 66 },
-    { n: "NOVA 003", name: "Cinturón de Orión", price: "180–220€ estim.", tech: "Bordado astronómico + Ilustración", desc: "Vaquero recuperado o blusa con trazos celestes intervenidos a mano. La prenda encontrada dicta el formato.", p: 52, x: 45, y: 26 },
-    { n: "NOVA 004", name: "Marea Lunar", price: "180–220€ estim.", tech: "Upcycling de satén + Encaje", desc: "Prenda asimétrica que fusiona dos textiles olvidados con líneas orbitales en la espalda.", p: 35, x: 58, y: 58 },
-    { n: "NOVA 005", name: "Horizonte de Sucesos", price: "125–145€ estim.", tech: "Puntillismo inverso · Tinta blanca", desc: "Prenda oscura recuperada e intervenida con miles de puntos blancos. El negativo estelar de la Nova 001.", p: 64, x: 72, y: 24 },
-    { n: "NOVA 006", name: "Polvo Cósmico", price: "55–75€ Cero Residuo", tech: "Corbatas y retales de taller", desc: "Línea Cero Residuo: corbatas vintage, pañuelos y totes creados con sobrantes de kimono y denim.", p: 22, x: 82, y: 74 },
-    { n: "NOVA 007", name: "Trae tu Prenda", price: "Desde 145€ · Bajo pedido", tech: "Custom Atelier · Tu propia talla", desc: "Envíanos una camisa o chaqueta tuya y la transformamos a mano en tu propia Nova numerada 1 de 1.", p: 88, x: 91, y: 40 },
+    { n: "NOVA 001", name: "Enana Blanca", price: "135 € · Disponible", tech: "Puntillismo a mano · ~40.000 puntos", desc: "Camisa de algodón recuperada e intervenida punto a punto. Talla S (50×69 cm). Primera ignición de la ruta ACRETA.", p: 100, x: 14, y: 32, born: true },
+    { n: "NOVA 002", name: "Nebulosa Índigo", price: "250–320 € aprox.", tech: "Combinación textil · Sashiko + Denim", desc: "Chaqueta vaquera reconstruida con paneles de kimono antiguo y costuras vistas en hilo neón y crudo.", p: 78, x: 29, y: 66 },
+    { n: "NOVA 003", name: "Cinturón de Orión", price: "180–220 € aprox.", tech: "Bordado astronómico + Ilustración", desc: "Vaquero recuperado o blusa con trazos celestes intervenidos a mano. La prenda encontrada dicta el formato.", p: 52, x: 45, y: 26 },
+    { n: "NOVA 004", name: "Marea Lunar", price: "180–220 € aprox.", tech: "Upcycling de satén + Encaje", desc: "Prenda asimétrica que fusiona dos textiles olvidados con líneas orbitales en la espalda.", p: 35, x: 58, y: 58 },
+    { n: "NOVA 005", name: "Horizonte de Sucesos", price: "125–145 € aprox.", tech: "Puntillismo inverso · Tinta blanca", desc: "Prenda oscura recuperada e intervenida con miles de puntos blancos. El negativo estelar de la Nova 001.", p: 64, x: 72, y: 24 },
+    { n: "NOVA 006", name: "Polvo Cósmico", price: "55–75 € · Cero Residuo", tech: "Corbatas y retales de taller", desc: "Línea Cero Residuo: corbatas vintage, pañuelos y bolsos tote creados con sobrantes de kimono y denim.", p: 22, x: 82, y: 74 },
+    { n: "NOVA 007", name: "Trae tu Prenda", price: "Desde 145 € · Próximamente", tech: "Custom Atelier · Tu propia talla", desc: "Envíanos una camisa o chaqueta tuya y la transformamos a mano en tu propia Nova numerada 1 de 1.", p: 88, x: 91, y: 40 },
   ];
 
   // Ruta secuencial principal (0->1->2->3->4->5->6) + líneas secundarias de constelación
@@ -941,10 +957,14 @@
     selectNova(activeNovaIdx + 1, true);
   });
 
-  // Cuando la sección de constelaciones entra en pantalla, detonamos la Nova activa
-  new IntersectionObserver((entries) => {
-    if (entries[0].isIntersecting) selectNova(activeNovaIdx, true);
-  }, { threshold: 0.35 }).observe(map);
+  // Cuando la sección de constelaciones entra por primera vez en pantalla, detonamos la Nova activa
+  const chartIO = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      selectNova(activeNovaIdx, true);
+      chartIO.disconnect();
+    }
+  }, { threshold: 0.35 });
+  chartIO.observe(map);
 
   function drawChartCanvas(now) {
     const r = map.getBoundingClientRect();
@@ -1035,6 +1055,7 @@
   const DROP_DATE = TARGET_DROP > new Date() ? TARGET_DROP : new Date(Date.now() + 14 * 864e5);
   const cdEls = { d: $('[data-cd="d"]'), h: $('[data-cd="h"]'), m: $('[data-cd="m"]'), s: $('[data-cd="s"]') };
   const tickCD = () => {
+    if (!cdEls.d) return;
     let diff = Math.max(0, DROP_DATE - new Date());
     const d = Math.floor(diff / 864e5); diff -= d * 864e5;
     const h = Math.floor(diff / 36e5); diff -= h * 36e5;
@@ -1047,23 +1068,32 @@
   };
   tickCD(); setInterval(tickCD, 1000);
 
-  $("#orbitForm").addEventListener("submit", (e) => {
+  $("#orbitForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const rgpd = $("#orbitRgpd");
+    const emailInput = $("input[type='email']", e.target);
+    const orbitMsg = $("#orbitMsg");
     if (rgpd && !rgpd.checked) {
-      $("#orbitMsg").textContent = "✶ Marca la casilla de privacidad para unirte a La Órbita.";
+      if (orbitMsg) orbitMsg.textContent = "✶ Marca la casilla de privacidad para unirte a La Órbita.";
       return;
     }
-    $("input[type='email']", e.target).value = "";
+    const email = emailInput?.value.trim();
+    if (!email) return;
+    try {
+      localStorage.setItem("acreta_orbit_saved", JSON.stringify({ email, ts: Date.now() }));
+    } catch {}
+    emailInput.value = "";
     if (rgpd) rgpd.checked = false;
-    $("#orbitMsg").textContent = "✶ Estás dentro de La Órbita. Recibirás el enlace VIP 24h antes de la próxima Nova.";
-    showToast("✶ Bienvenida a La Órbita (Acceso 24h VIP)");
+    if (orbitMsg) {
+      orbitMsg.innerHTML = `✶ Solicitud guardada en este dispositivo. Para confirmar tu alta directa 24 h antes de la próxima Nova, escribe a <a href="mailto:hola@acreta.com?subject=${encodeURIComponent("Alta La Órbita — ACRETA 24h VIP")}&body=${encodeURIComponent("Hola ACRETA ✶ Quiero acceso anticipado 24 h antes a la próxima Nova con este correo: " + email)}" style="text-decoration:underline;">hola@acreta.com</a>.`;
+    }
+    showToast("✶ Bienvenida a La Órbita (Acceso 24 h VIP)");
   });
 
   /* ---------------- Encargo Custom «Trae tu prenda a orbitar» ---------------- */
   const customForm = $("#customForm");
   const customResult = $("#customResult");
-  if (customForm && customResult) {
+  if (customForm && customResult && !customForm.classList.contains("custom__form--preview")) {
     customForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const prenda = $("#customGarment").value;
@@ -1072,11 +1102,11 @@
       const nota = $("#customIdea").value.trim();
       const acepta = $("#customLegalCheck").checked;
       if (!contacto || !acepta) return;
-      const brief = `Hola ACRETA ✶ Encargo Custom «Trae tu prenda a orbitar» | Prenda: ${prenda} | Técnica: ${tecnica} | Contacto: ${contacto}${nota ? " | Idea: " + nota : ""} (Desde 145€, 50% reserva al aprobar boceto).`;
+      const brief = `Hola ACRETA ✶ Encargo Custom «Trae tu prenda a orbitar» | Prenda: ${prenda} | Técnica: ${tecnica} | Contacto: ${contacto}${nota ? " | Idea: " + nota : ""} (Desde 145 €, 50 % reserva al aprobar boceto).`;
       customResult.hidden = false;
       customResult.innerHTML = `
         <p class="mono"><strong>SOLICITUD DE ÓRBITA CUSTOM GENERADA</strong></p>
-        <p>Envía este resumen por Instagram DM o correo para que Heidy revise tu prenda y prepare el boceto (reserva 50% por Bizum al aprobar):</p>
+        <p>Envía este resumen por Instagram DM o correo para que Heidy revise tu prenda y prepare el boceto (reserva 50 % por Bizum al aprobar):</p>
         <div class="custom__resultActions">
           <button type="button" class="btn-acid" id="customCopyBtn"><span>Copiar solicitud</span></button>
           <a class="chip" href="mailto:hola@acreta.com?subject=${encodeURIComponent("Encargo Custom — Trae tu prenda a orbitar")}&body=${encodeURIComponent(brief)}">Enviar por correo →</a>
@@ -1088,14 +1118,15 @@
     });
   }
 
-  /* ---------------- Modal Legal, Cuidados y Envíos ---------------- */
+  /* ---------------- Modal Legal, Cuidados, Envíos y Cookies ---------------- */
   const legalModal = $("#legalModal");
   if (legalModal) {
     const tabs = $$(".modal__tab", legalModal);
     const panes = $$(".modal__pane", legalModal);
     const switchTab = (tabName) => {
-      tabs.forEach((t) => t.classList.toggle("is-on", t.dataset.tab === tabName));
-      panes.forEach((p) => p.classList.toggle("is-on", p.dataset.pane === tabName));
+      const valid = tabs.some((t) => t.dataset.tab === tabName) ? tabName : "envios";
+      tabs.forEach((t) => t.classList.toggle("is-on", t.dataset.tab === valid));
+      panes.forEach((p) => p.classList.toggle("is-on", p.dataset.pane === valid));
     };
     const openModal = (tabName = "envios") => {
       switchTab(tabName);
@@ -1116,16 +1147,66 @@
     $("#modalClose")?.addEventListener("click", closeModal);
     legalModal.addEventListener("click", (e) => { if (e.target === legalModal) closeModal(); });
     addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+
+    const hashTabMap = {
+      "#aviso-legal": "legal",
+      "#privacidad": "legal",
+      "#cookies": "cookies",
+      "#envios": "envios",
+      "#cuidados": "cuidados",
+    };
+    const openHashModal = () => {
+      const targetTab = hashTabMap[location.hash];
+      if (targetTab) openModal(targetTab);
+    };
+    openHashModal();
+    addEventListener("hashchange", openHashModal);
+  }
+
+  /* ---------------- Aviso de Cookies (LSSI-CE / AEPD) ---------------- */
+  const cookieBanner = $("#cookieBanner");
+  if (cookieBanner) {
+    const KEY = "acreta_cookie_consent";
+    let stored = null;
+    try { stored = localStorage.getItem(KEY); } catch {}
+    const isNarrow = window.innerWidth <= 760;
+    if (!stored) {
+      if (!isNarrow) {
+        cookieBanner.hidden = false;
+      } else {
+        const revealOnScroll = () => {
+          if (window.scrollY > 140 && !stored) {
+            cookieBanner.hidden = false;
+            removeEventListener("scroll", revealOnScroll);
+          }
+        };
+        addEventListener("scroll", revealOnScroll, { passive: true });
+      }
+    }
+    const saveChoice = (val) => {
+      stored = val;
+      try { localStorage.setItem(KEY, val); } catch {}
+      cookieBanner.hidden = true;
+    };
+    $("#cookieAcceptBtn")?.addEventListener("click", () => saveChoice("accepted"));
+    $("#cookieEssentialBtn")?.addEventListener("click", () => saveChoice("essential"));
+    $$("[data-open-cookies]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        cookieBanner.hidden = false;
+      });
+    });
   }
 
   /* ---------------- Bucle principal ---------------- */
   function loop(now) {
-    mouse.sx = lerp(mouse.sx, mouse.x, 0.1);
-    mouse.sy = lerp(mouse.sy, mouse.y, 0.1);
-    drawHero(now);
-    drawChartCanvas(now);
-    updateCoords();
-    updateSkew();
+    if (!document.hidden) {
+      mouse.sx = lerp(mouse.sx, mouse.x, 0.1);
+      mouse.sy = lerp(mouse.sy, mouse.y, 0.1);
+      drawHero(now);
+      drawChartCanvas(now);
+      updateCoords();
+      updateSkew();
+    }
     requestAnimationFrame(loop);
   }
 

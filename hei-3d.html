@@ -3,12 +3,59 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ACRETA® Studio — Hei PBR Interactive Stage</title>
-  <meta name="description" content="Explora a Hei con iluminación PBR direccional en tiempo real, profundidad neuronal, malla estelar y transición a Drop 001 Enana Blanca." />
+  <title>ACRETA Studio — Escenario interactivo 2.5D de Hei · Drop 001</title>
+  <meta name="description" content="Explora a Hei con iluminación PBR direccional en tiempo real, profundidad neuronal, malla estelar y transición a Drop 001 Enana Blanca de ACRETA." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="canonical" href="https://corukailab.github.io/acreta/hei-3d.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:site_name" content="ACRETA" />
+  <meta property="og:title" content="ACRETA Studio — Escenario interactivo 2.5D de Hei · Drop 001" />
+  <meta property="og:description" content="Explora a Hei con iluminación PBR direccional en tiempo real, profundidad neuronal, malla estelar y transición a Drop 001 Enana Blanca." />
+  <meta property="og:url" content="https://corukailab.github.io/acreta/hei-3d.html" />
+  <meta property="og:image" content="https://corukailab.github.io/acreta/assets/hei-stage/drop001/paint.webp" />
+  <meta property="og:image:alt" content="Hei — Escenario interactivo 2.5D PBR de ACRETA" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ACRETA Studio — Escenario interactivo 2.5D de Hei" />
+  <meta name="twitter:description" content="Estudio interactivo WebGL 2 PBR de Hei y Drop 001 Enana Blanca." />
+  <meta name="twitter:image" content="https://corukailab.github.io/acreta/assets/hei-stage/drop001/paint.webp" />
   <link rel="icon" href="assets/logo/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=League+Spartan:wght@900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebPage",
+          "@id": "https://corukailab.github.io/acreta/hei-3d.html#webpage",
+          "url": "https://corukailab.github.io/acreta/hei-3d.html",
+          "name": "ACRETA Studio — Escenario interactivo 2.5D de Hei · Drop 001",
+          "inLanguage": "es-ES",
+          "description": "Escenario interactivo WebGL 2 PBR para explorar a Hei y la camisa Drop 001 Enana Blanca en 2.5D con iluminación en tiempo real."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "ACRETA",
+              "item": "https://corukailab.github.io/acreta/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Estudio Hei 2.5D",
+              "item": "https://corukailab.github.io/acreta/hei-3d.html"
+            }
+          ]
+        }
+      ]
+    }
+  </script>
   <script type="importmap">
     {
       "imports": {
@@ -18,6 +65,17 @@
   </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--acid);
+      outline-offset: 3px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
     :root {
       --acid: #d7ff3b;
       --crimson: #ff2e4c;
@@ -111,6 +169,15 @@
       padding: 0 !important;
       color: #fff !important;
       font-weight: 700;
+    }
+    .nav__group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav__legal {
+      font-size: 10px;
+      opacity: .78;
     }
 
     .wordmark {
@@ -245,12 +312,16 @@
 </head>
 <body>
   <section class="studio-shell" id="studioShell" data-preset="lima">
+    <h1 class="sr-only">ACRETA Studio — Escenario interactivo 2.5D PBR de Hei y Drop 001</h1>
     <div class="guides" aria-hidden="true"><span></span><span></span></div>
     <div class="halo" aria-hidden="true"></div>
 
     <nav class="nav" aria-label="Navegación Estudio Hei">
       <a href="index.html" class="nav__brand">ACRETA® · STUDIO</a>
-      <a href="index.html">← Volver a la web</a>
+      <div class="nav__group">
+        <a href="index.html#aviso-legal" class="nav__legal">Aviso legal</a>
+        <a href="index.html">← Volver a la web</a>
+      </div>
     </nav>
 
     <div class="wordmark" aria-hidden="true">
@@ -260,14 +331,14 @@
     </div>
 
     <div class="stage">
-      <img src="assets/hei-stage/drop001/paint.webp?v=20261227o" alt="Hei — Estudio PBR interactivo de ACRETA" id="studioPoster" />
-      <canvas id="studioCanvas"></canvas>
+      <img src="assets/hei-stage/drop001/paint.webp?v=20261228a" width="1024" height="1280" fetchpriority="high" alt="Hei — Estudio PBR interactivo de ACRETA" id="studioPoster" />
+      <canvas id="studioCanvas" aria-hidden="true"></canvas>
     </div>
 
     <div class="veil" aria-hidden="true"></div>
 
     <div class="dock">
-      <p class="caption"><em>Hei</em><sup>®</sup> · Estudia los materiales de Drop 001 en 2.5D y relighting en tiempo real</p>
+      <p class="caption"><em>Hei</em><sup>®</sup> · Explora los materiales de Drop 001 en 2.5D e iluminación PBR en tiempo real.</p>
       <div class="controls">
         <div class="pillgroup" role="group" aria-label="Look de Hei">
           <button type="button" class="pill is-on" data-look="drop001">Drop 001</button>
@@ -289,7 +360,7 @@
   </section>
 
   <script type="module">
-    import { initHeiStage } from "./hei-stage.js?v=20261227o";
+    import { initHeiStage } from "./hei-stage.js?v=20261228a";
 
     const shell = document.getElementById("studioShell");
     const ctrl = initHeiStage({

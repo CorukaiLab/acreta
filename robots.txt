@@ -1,0 +1,10 @@
+# Políticas de rastreo ACRETA — Permite buscadores y descubrimiento por motores de IA
+User-agent: *
+Allow: /
+Disallow: /plan-de-empresa/
+Disallow: /affinity-api.html
+Disallow: /mapa-conceptual.html
+Disallow: /ACRETA-Mapa-Conceptual-y-Branding.pdf
+Disallow: /ACRETA-Mapa-Conceptual-HD.png
+
+Sitemap: https://corukailab.github.io/acreta/sitemap.xml

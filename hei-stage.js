@@ -1,6 +1,6 @@
 import * as THREE from "three";
 
-const STAGE_VER = "20261227o";
+const STAGE_VER = "20261228a";
 
 const PRESETS = {
   lima: {
@@ -301,98 +301,6 @@ const FRAG_PARTICLES = /* glsl */ `
   }
 `;
 
-// Studio look outer silhouette wind wisps (strictly outer bun crown & outer hanging curls)
-const HAIR_GUIDES = [
-  [3, 0.345, 0.475, 0.325, 0.525, 0.335, 0.575, 0.318, 0.618],
-  [3, 0.688, 0.468, 0.708, 0.518, 0.698, 0.568, 0.716, 0.612],
-  [3, 0.405, 0.275, 0.382, 0.252, 0.362, 0.265, 0.345, 0.292],
-  [3, 0.585, 0.272, 0.612, 0.252, 0.634, 0.268, 0.652, 0.298],
-];
-
-function buildHairGeometry() {
-  const positions = [], tangents = [], fibers = [], indices = [];
-  let seed = 833;
-  const rand = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-  const jit = () => rand() - 0.5;
-
-  for (const [count, x, y, ax, ay, bx, by, ex, ey] of HAIR_GUIDES) {
-    for (let i = 0; i < count; i++) {
-      const sp = jit(), ph = jit(), w = 0.55 + 0.45 * rand();
-      const pt = (px, py) => new THREE.Vector3(px, 1.0 - py, 0.0);
-      const curve = new THREE.CubicBezierCurve3(
-        pt(x + jit() * 0.015, y + jit() * 0.012),
-        pt(ax + jit() * 0.018, ay + sp * 0.020),
-        pt(bx + sp * 0.024, by + jit() * 0.024),
-        pt(ex + jit() * 0.020, ey + sp * 0.032)
-      );
-      const len = curve.getLength();
-      const steps = 20;
-      const reach = i === 0 ? 1.0 : 0.65 + rand() * 0.35;
-      for (let j = 0; j <= steps; j++) {
-        const s = j / steps;
-        const p = curve.getPoint(s * reach);
-        const t = curve.getTangent(s * reach);
-        const idx = positions.length / 3;
-        for (const side of [-1, 1]) {
-          positions.push(p.x - 0.5, p.y - 0.5, side);
-          tangents.push(t.x, t.y);
-          fibers.push(s, ph, w, len * reach);
-        }
-        if (j > 0) indices.push(idx - 2, idx - 1, idx, idx, idx - 1, idx + 1);
-      }
-    }
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute("aTangent", new THREE.Float32BufferAttribute(tangents, 2));
-  geo.setAttribute("aFiber", new THREE.Float32BufferAttribute(fibers, 4));
-  geo.setIndex(indices);
-  return geo;
-}
-
-const VERT_HAIR = /* glsl */ `
-  uniform float uTime, uWind, uHover;
-  uniform vec2 uPointer, uCanvasPx;
-  uniform vec3 uKeyColor, uRimColor;
-  attribute vec4 aFiber;
-  attribute vec2 aTangent;
-  varying vec3 vColor;
-  varying vec2 vCov;
-  ${GUST_GLSL}
-  void main() {
-    float s = aFiber.x, ph = aFiber.y, weight = aFiber.z;
-    vec2 p = position.xy;
-    vec2 normal = vec2(-aTangent.y, aTangent.x);
-    float gust = hairGust(uTime, s + 0.42 * ph, p.y + 0.5);
-    float flutter = sin(uTime * 3.8 - 5.2 * s + ph * 6.0 + p.x * 14.0);
-    float bend = uWind * aFiber.w * s * s * (1.15 - weight * 0.35);
-    p += bend * (vec2(0.065, 0.045) * gust + normal * (0.024 * flutter));
-    p += uPointer * vec2(0.0025, 0.0012) * uHover * (1.0 - s);
-
-    float width = clamp(uCanvasPx.x / 720.0, 0.75, 1.35) * (0.45 + 0.45 * weight) * (1.0 - 0.38 * s);
-    vec2 screenShift = normal * position.z * (width / max(uCanvasPx, vec2(400.0)));
-    vec4 mv = modelViewMatrix * vec4(p + screenShift, 0.02, 1.0);
-    gl_Position = projectionMatrix * mv;
-
-    float spec = exp(-pow((s - 0.52 - ph * 0.25 - 0.16 * gust) / 0.15, 2.0));
-    vec3 rim = mix(vec3(0.24, 0.13, 0.09), mix(uKeyColor, uRimColor, 0.45), 0.18 + 0.58 * spec);
-    vColor = rim;
-    float a = smoothstep(0.05, 0.32, s) * (1.0 - smoothstep(0.62, 1.0, s)) * (0.36 + 0.40 * weight);
-    vCov = vec2(position.z, a);
-  }
-`;
-
-const FRAG_HAIR = /* glsl */ `
-  precision highp float;
-  varying vec3 vColor;
-  varying vec2 vCov;
-  void main() {
-    float a = vCov.y * exp(-4.8 * vCov.x * vCov.x);
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(vColor, a);
-  }
-`;
-
 export function initHeiStage({
   container,
   canvas,
@@ -548,23 +456,6 @@ export function initHeiStage({
   particlesMesh.renderOrder = 2;
   scene.add(particlesMesh);
 
-  // Subtle side flyaway hair strands synced with the breeze (only on studio portrait framing; disabled under reduced motion)
-  const hairMesh = new THREE.Mesh(
-    buildHairGeometry(),
-    new THREE.ShaderMaterial({
-      vertexShader: VERT_HAIR,
-      fragmentShader: FRAG_HAIR,
-      uniforms,
-      side: THREE.DoubleSide,
-      transparent: true,
-      depthWrite: false,
-      depthTest: false,
-    })
-  );
-  hairMesh.renderOrder = 1;
-  hairMesh.visible = false; // enabled cleanly when close-up studio look is active
-  scene.add(hairMesh);
-
   let currentLook = look;
   let currentPreset = preset;
   let disposed = false;
@@ -616,7 +507,6 @@ export function initHeiStage({
     uniforms.uMorph.value = 0;
     uniforms.uScanActive.value = 0;
     currentLook = name;
-    hairMesh.visible = false; // both 1:1 medium-shot looks animate native painted curls via elev.g
   }
 
   // Interaction listeners (additive pointer effects, never hijacking touch vertical scroll)
@@ -783,7 +673,6 @@ export function initHeiStage({
       morphing = true;
       uniforms.uMorph.value = 0.01;
       uniforms.uScanActive.value = 0.4;
-      hairMesh.visible = false;
       triggerPulse(0.51, 0.38);
     },
     setPreset(name) {
@@ -823,8 +712,6 @@ export function initHeiStage({
       portraitMat.dispose();
       pGeo.dispose();
       particleMat.dispose();
-      hairMesh.geometry.dispose();
-      hairMesh.material.dispose();
       dummyTex.dispose();
       renderer.dispose();
     },
